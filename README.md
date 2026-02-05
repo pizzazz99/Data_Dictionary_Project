@@ -1,3 +1,5 @@
+<!-- @format -->
+
 # Data Dictionary Generator
 
 A powerful Windows desktop application for scanning and cataloging source code elements from C#, C, and C++ projects. Generate comprehensive data dictionaries that document all classes, structs, enums, constants, methods, properties, and more.
@@ -78,33 +80,33 @@ The tool is particularly useful for:
 
 ### C# Elements
 
-| Element Type | Description | Example |
-|--------------|-------------|---------|
-| **Class** | Class declarations | `public class MyClass` |
-| **Struct** | Struct declarations (including readonly) | `public readonly struct Point` |
-| **Interface** | Interface declarations | `public interface IMyInterface` |
-| **Enum** | Enum declarations with base type | `public enum Status : byte` |
-| **Enum Member** | Individual enum values | `Active = 1` |
-| **Constant** | `const` declarations | `public const int MaxSize = 100` |
-| **Field** | Private backing fields | `private int _count` |
-| **Property** | Property declarations | `public string Name { get; set; }` |
-| **Method** | Method declarations with parameters | `public void Process(int id)` |
-| **Constructor** | Constructor declarations | `public MyClass(string name)` |
-| **Event** | Event declarations | `public event EventHandler Changed` |
-| **Delegate** | Delegate declarations | `public delegate void Handler(object sender)` |
+| Element Type    | Description                              | Example                                       |
+| --------------- | ---------------------------------------- | --------------------------------------------- |
+| **Class**       | Class declarations                       | `public class MyClass`                        |
+| **Struct**      | Struct declarations (including readonly) | `public readonly struct Point`                |
+| **Interface**   | Interface declarations                   | `public interface IMyInterface`               |
+| **Enum**        | Enum declarations with base type         | `public enum Status : byte`                   |
+| **Enum Member** | Individual enum values                   | `Active = 1`                                  |
+| **Constant**    | `const` declarations                     | `public const int MaxSize = 100`              |
+| **Field**       | Private backing fields                   | `private int _count`                          |
+| **Property**    | Property declarations                    | `public string Name { get; set; }`            |
+| **Method**      | Method declarations with parameters      | `public void Process(int id)`                 |
+| **Constructor** | Constructor declarations                 | `public MyClass(string name)`                 |
+| **Event**       | Event declarations                       | `public event EventHandler Changed`           |
+| **Delegate**    | Delegate declarations                    | `public delegate void Handler(object sender)` |
 
 ### C/C++ Elements
 
-| Element Type | Description | Example |
-|--------------|-------------|---------|
-| **Struct** | Struct definitions (including typedef) | `typedef struct { int x; } Point;` |
-| **Enum** | Enum definitions | `enum Status { OK, ERROR };` |
-| **Enum Member** | Individual enum values | `OK = 0` |
-| **Constant** | `const` variable declarations | `const int MAX_SIZE = 100;` |
-| **Define** | `#define` macro constants | `#define BUFFER_SIZE 1024` |
-| **Typedef** | Type alias definitions | `typedef unsigned int uint32;` |
-| **Method** | Function definitions | `int calculate(int x, int y)` |
-| **Field** | Struct member fields | `int width;` |
+| Element Type    | Description                            | Example                            |
+| --------------- | -------------------------------------- | ---------------------------------- |
+| **Struct**      | Struct definitions (including typedef) | `typedef struct { int x; } Point;` |
+| **Enum**        | Enum definitions                       | `enum Status { OK, ERROR };`       |
+| **Enum Member** | Individual enum values                 | `OK = 0`                           |
+| **Constant**    | `const` variable declarations          | `const int MAX_SIZE = 100;`        |
+| **Define**      | `#define` macro constants              | `#define BUFFER_SIZE 1024`         |
+| **Typedef**     | Type alias definitions                 | `typedef unsigned int uint32;`     |
+| **Method**      | Function definitions                   | `int calculate(int x, int y)`      |
+| **Field**       | Struct member fields                   | `int width;`                       |
 
 ---
 
@@ -169,6 +171,7 @@ dotnet publish -c Release -r win-x64 --self-contained
 - **Headers (.h/.hpp)**: Check to include header files
 
 You can also specify:
+
 - **Include Patterns**: Comma-separated glob patterns (e.g., `*.cs, *.h`)
 - **Exclude Dirs**: Directories to skip (default: `bin, obj, .git, .vs, node_modules`)
 
@@ -179,28 +182,33 @@ Click **Scan Directory** to begin analysis. The status bar shows progress and re
 #### 4. Navigate Results
 
 **Tree View Tab**:
+
 - Entries are organized hierarchically: File > Namespace > Entry Type
 - Expand/collapse nodes to explore the structure
 - Double-click an entry to open it in VS Code at the exact line number
 - Right-click for context menu options (Copy Name, Copy Path, Open)
 
 **Grid View Tab**:
+
 - All entries displayed in a sortable table
 - Click column headers to sort
 - Columns: Kind, Name, Type, Value, Access, Namespace, File, Line
 - Double-click a row to open the source file
 
 **Summary Tab**:
+
 - Statistical overview of the scanned codebase
 - Shows counts by entry type and namespace breakdown
 
 #### 5. Filter and Search
 
 **Kind Filter** (left panel):
+
 - Check/uncheck entry types to show or hide them
 - Use "Select All" or "Clear All" buttons for quick selection
 
 **Search Box**:
+
 - Enter a regex pattern to filter by name
 - Check "Case Sensitive" for exact case matching
 - Press Enter or click "Search" to apply
@@ -285,12 +293,12 @@ Console.WriteLine(summary);
 
 Specify which file types to scan using glob patterns:
 
-| Pattern | Files Matched |
-|---------|---------------|
-| `*.cs` | C# source files |
-| `*.c` | C source files |
+| Pattern | Files Matched    |
+| ------- | ---------------- |
+| `*.cs`  | C# source files  |
+| `*.c`   | C source files   |
 | `*.cpp` | C++ source files |
-| `*.h` | C header files |
+| `*.h`   | C header files   |
 | `*.hpp` | C++ header files |
 
 Multiple patterns can be combined: `*.cs, *.c, *.cpp, *.h`
@@ -299,13 +307,13 @@ Multiple patterns can be combined: `*.cs, *.c, *.cpp, *.h`
 
 Directories matching these patterns are skipped during scanning:
 
-| Default Exclusions | Description |
-|--------------------|-------------|
-| `bin` | Build output directories |
-| `obj` | Intermediate build files |
-| `.git` | Git repository data |
-| `.vs` | Visual Studio settings |
-| `node_modules` | Node.js dependencies |
+| Default Exclusions | Description              |
+| ------------------ | ------------------------ |
+| `bin`              | Build output directories |
+| `obj`              | Intermediate build files |
+| `.git`             | Git repository data      |
+| `.vs`              | Visual Studio settings   |
+| `node_modules`     | Node.js dependencies     |
 
 Add custom exclusions as comma-separated values: `bin, obj, Tests, Generated`
 
@@ -317,14 +325,14 @@ Add custom exclusions as comma-separated values: `bin, obj, Tests, Generated`
 
 The search box supports full .NET regular expression syntax:
 
-| Pattern | Matches |
-|---------|---------|
-| `Motor` | Any name containing "Motor" |
-| `^Motor` | Names starting with "Motor" |
-| `Motor$` | Names ending with "Motor" |
-| `Motor.*Controller` | "Motor" followed by anything, then "Controller" |
-| `^Get\w+Async$` | Async getter methods (GetUserAsync, GetDataAsync, etc.) |
-| `^I[A-Z]` | Interface names (IService, IRepository, etc.) |
+| Pattern             | Matches                                                 |
+| ------------------- | ------------------------------------------------------- |
+| `Motor`             | Any name containing "Motor"                             |
+| `^Motor`            | Names starting with "Motor"                             |
+| `Motor$`            | Names ending with "Motor"                               |
+| `Motor.*Controller` | "Motor" followed by anything, then "Controller"         |
+| `^Get\w+Async$`     | Async getter methods (GetUserAsync, GetDataAsync, etc.) |
+| `^I[A-Z]`           | Interface names (IService, IRepository, etc.)           |
 
 ### Kind Filter
 
@@ -427,17 +435,17 @@ The text summary provides a human-readable overview:
 
 Access via **Options** menu:
 
-| Setting | Description |
-|---------|-------------|
-| Tree View Font | Font family and size for tree view |
-| Tree View Text Color | Foreground color for tree view text |
-| Tree View Background | Background color for tree view |
-| Grid View Font | Font for data grid cells and headers |
-| Grid View Text Color | Foreground color for grid cells |
-| Grid View Background | Background color for grid |
-| Summary Font | Font for summary text (monospace recommended) |
-| Summary Text Color | Foreground color for summary |
-| Summary Background | Background color for summary |
+| Setting              | Description                                   |
+| -------------------- | --------------------------------------------- |
+| Tree View Font       | Font family and size for tree view            |
+| Tree View Text Color | Foreground color for tree view text           |
+| Tree View Background | Background color for tree view                |
+| Grid View Font       | Font for data grid cells and headers          |
+| Grid View Text Color | Foreground color for grid cells               |
+| Grid View Background | Background color for grid                     |
+| Summary Font         | Font for summary text (monospace recommended) |
+| Summary Text Color   | Foreground color for summary                  |
+| Summary Background   | Background color for summary                  |
 
 ### Persistence
 
@@ -477,7 +485,7 @@ Data_Dictionary_Generator
 ├── Parameter_Info (class)      # Method parameter details
 ├── Data_Dictionary_Entry       # Single code element
 ├── Data_Dictionary             # Main scanning engine
-├── DisplaySettings             # Serializable preferences
+├── Display_Settings_Class             # Serializable preferences
 └── MainForm                    # WinForms application
 ```
 
@@ -539,7 +547,7 @@ Data_Dictionary_Generator/
 │       └── Generate_Summary()          # Text summary
 │
 ├── MainForm.cs                         # UI code-behind
-│   ├── DisplaySettings                 # Settings model
+│   ├── Display_Settings_Class                 # Settings model
 │   ├── SaveSettings()                  # Persist preferences
 │   ├── LoadSettings()                  # Load preferences
 │   ├── Update_Tree_View()              # Populate tree
@@ -559,12 +567,12 @@ Data_Dictionary_Generator/
 
 ## Keyboard Shortcuts
 
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl+O` | Open Directory |
-| `Ctrl+S` | Export to JSON |
-| `Alt+F4` | Exit Application |
-| `Enter` (in search box) | Execute Search |
+| Shortcut                | Action           |
+| ----------------------- | ---------------- |
+| `Ctrl+O`                | Open Directory   |
+| `Ctrl+S`                | Export to JSON   |
+| `Alt+F4`                | Exit Application |
+| `Enter` (in search box) | Execute Search   |
 
 ---
 
@@ -573,19 +581,23 @@ Data_Dictionary_Generator/
 ### Common Issues
 
 **No entries found after scanning**
+
 - Verify the selected directory contains source files
 - Check that file type checkboxes (C#, C/C++, Headers) are enabled
 - Ensure files aren't being excluded by exclude patterns
 
 **Double-click doesn't open file**
+
 - VS Code must be installed and in the system PATH
 - Alternatively, the default application for the file type will be used
 
 **Settings not persisting**
+
 - Ensure "Auto-Save on Exit" is checked
 - Verify write permissions to `%AppData%\DataDictionaryGenerator\`
 
 **Slow scanning on large codebases**
+
 - Add frequently changing directories (node_modules, packages) to exclude list
 - Limit file types to only those needed
 
@@ -612,6 +624,7 @@ Contributions are welcome! Areas for potential enhancement:
 ## Version History
 
 ### v1.0.0
+
 - Initial release
 - C#, C, and C++ support
 - Tree View, Grid View, and Summary displays

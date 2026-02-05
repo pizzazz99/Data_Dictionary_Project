@@ -1,3 +1,7 @@
+# Windows reserved device names
+nul
+NUL
+
 # Build results
 [Bb]in/
 [Oo]bj/

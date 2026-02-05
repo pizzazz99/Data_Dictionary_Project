@@ -288,9 +288,11 @@ namespace Data_Dictionary_Generator
         /// <param name="root_directory">Root directory to scan.</param>
         /// <param name="include_patterns">Optional file patterns to include (e.g., "*.cs").</param>
         /// <param name="exclude_patterns">Optional directory patterns to exclude.</param>
+        /// <param name="progress_callback">Optional callback for progress reporting (current file index, total files).</param>
         public void Scan_Directory(string root_directory,
                                    string[]? include_patterns = null,
-                                   string[]? exclude_patterns = null)
+                                   string[]? exclude_patterns = null,
+                                   Action<int, int>? progress_callback = null)
         {
             Root_Directory = Path.GetFullPath(root_directory);
             Scan_Time = DateTime.Now;
@@ -305,11 +307,13 @@ namespace Data_Dictionary_Generator
             include_patterns ??= new[] { "*.cs", "*.c", "*.cpp", "*.h", "*.hpp" };
             exclude_patterns ??= new[] { "bin", "obj", ".git", ".vs", "node_modules" };
 
-            var files = Get_Source_Files(root_directory, include_patterns, exclude_patterns);
+            var files = Get_Source_Files(root_directory, include_patterns, exclude_patterns).ToList();
+            var total_files = files.Count;
 
             foreach (var file_path in files)
             {
                 Total_Files_Scanned++;
+                progress_callback?.Invoke(Total_Files_Scanned, total_files);
                 Parse_File(file_path);
             }
 
