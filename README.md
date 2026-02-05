@@ -49,9 +49,10 @@ The tool is particularly useful for:
 
 ### User Interface
 
-- **Tree View**: Hierarchical display organized by file, namespace, and entry type
-- **Grid View**: Sortable table with all entry details for easy filtering and comparison
+- **Tree View**: Hierarchical display organized by file, namespace, and entry type with color-coded icons
+- **Grid View**: Sortable table with all entry details, tooltips with full method signatures
 - **Summary View**: Text-based statistical overview of the scanned codebase
+- **Color Legend**: Visual guide mapping each entry kind to its tree view icon color
 - **Context Menus**: Right-click to copy names, file paths, or open files in your editor
 
 ### Navigation
@@ -64,9 +65,17 @@ The tool is particularly useful for:
 ### Export and Persistence
 
 - **JSON Export**: Full data dictionary export with hierarchical structure
+- **CSV Export**: Comma-separated values for spreadsheet analysis
+- **HTML Export**: Styled, interactive HTML page with live filtering
 - **Summary Export**: Text-based report suitable for documentation
 - **Settings Persistence**: Save and restore display preferences (fonts, colors)
 - **Auto-Save**: Optionally save settings on application exit
+
+### Scan Comparison
+
+- **Save Scan**: Save the current scan results as a JSON baseline
+- **Load & Compare**: Load a previously saved scan and compare it against the current scan
+- **Diff Report**: View added and removed entries between two scans in a dedicated results window
 
 ### Customization
 
@@ -218,6 +227,13 @@ Click **Scan Directory** to begin analysis. The status bar shows progress and re
 
 - **File > Export to JSON** (`Ctrl+S`): Save full data dictionary as JSON
 - **File > Export Summary**: Save text summary report
+- **File > Export to CSV**: Save data dictionary as a CSV file for spreadsheets
+- **File > Export to HTML**: Save as a styled HTML page with interactive filtering
+
+#### 7. Save and Compare Scans
+
+- **File > Save Scan**: Save the current scan as a JSON baseline file
+- **File > Load & Compare**: Load a previously saved scan and compare it to the current results to see what entries were added or removed
 
 ### Programmatic API
 
@@ -396,6 +412,27 @@ The JSON export includes:
 }
 ```
 
+### CSV Export
+
+The CSV export produces a standard comma-separated file with the following columns:
+
+```
+Kind,Name,Type,Value,Access,Modifiers,Namespace,File,Line
+```
+
+This format can be opened directly in Excel, Google Sheets, or any spreadsheet application for further analysis, sorting, and filtering.
+
+### HTML Export
+
+The HTML export generates a self-contained, styled web page featuring:
+
+- Responsive design with a clean, modern layout
+- Summary statistics at the top (root directory, scan time, file/entry counts)
+- Entry counts by kind displayed as colored badges
+- Full data table with color-coded kind labels
+- **Interactive filtering**: A search box that filters the table in real time by entry name
+- No external dependencies -- works offline in any browser
+
 ### Summary Export
 
 The text summary provides a human-readable overview:
@@ -518,7 +555,13 @@ Data_Dictionary_Generator
        │         Summary
        ▼
 [Export] ─── JSON
-             Text Summary
+       │     CSV
+       │     HTML
+       │     Text Summary
+       ▼
+[Scan Comparison] ─── Save Baseline
+                      Load & Compare
+                      Diff Report
 ```
 
 ---
@@ -547,12 +590,15 @@ Data_Dictionary_Generator/
 │       └── Generate_Summary()          # Text summary
 │
 ├── MainForm.cs                         # UI code-behind
-│   ├── Display_Settings_Class                 # Settings model
+│   ├── Display_Settings_Class          # Settings model
 │   ├── SaveSettings()                  # Persist preferences
 │   ├── LoadSettings()                  # Load preferences
 │   ├── Update_Tree_View()              # Populate tree
 │   ├── Update_Grid_View()              # Populate grid
-│   └── Update_Summary()                # Generate summary text
+│   ├── Update_Summary()                # Generate summary text
+│   ├── Export_To_Csv()                 # CSV export
+│   ├── Export_To_Html()                # HTML export
+│   └── Compare_With_Saved_Scan()       # Scan comparison
 │
 ├── MainForm.Designer.cs                # WinForms designer code
 │
@@ -626,7 +672,9 @@ Contributions are welcome! Areas for potential enhancement:
 ### v1.0.0
 
 - Initial release
-- C#, C, and C++ support
-- Tree View, Grid View, and Summary displays
-- JSON and text export
+- C#, C, and C++ source file parsing
+- Tree View with color-coded icons, Grid View with tooltips, and Summary displays
+- Export to JSON, CSV, HTML, and text summary
+- Save scan baselines and compare against new scans
 - Customizable display settings with persistence
+- Color legend for entry kind identification

@@ -11,923 +11,933 @@ namespace Data_Dictionary_Generator
         /// Clean up any resources being used.
         /// </summary>
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose(bool disposing)
+        protected override void Dispose ( bool disposing )
         {
-            if (disposing && (components != null))
+            if ( disposing && ( components != null ) )
             {
-                components.Dispose();
+                components.Dispose ( );
             }
-            base.Dispose(disposing);
+            base.Dispose ( disposing );
         }
 
-        #region Windows Form Designer generated code
-
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
-        private void InitializeComponent()
-        {
-            this.components = new System.ComponentModel.Container();
-
-            // Main Menu
-            this.menuStrip1 = new System.Windows.Forms.MenuStrip();
-            this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.openDirectoryToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
-            this.exportJsonToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.exportSummaryToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
-            this.exitToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.viewToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.expandAllToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.collapseAllToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.helpToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-
-            // Options Menu
-            this.optionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.treeViewFontToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.treeViewForeColorToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.treeViewBackColorToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
-            this.gridViewFontToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.gridViewForeColorToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.gridViewBackColorToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
-            this.summaryFontToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.summaryForeColorToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.summaryBackColorToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator5 = new System.Windows.Forms.ToolStripSeparator();
-            this.resetToDefaultsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator6 = new System.Windows.Forms.ToolStripSeparator();
-            this.saveSettingsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.autoSaveOnExitToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-
-            // Dialogs
-            this.fontDialog1 = new System.Windows.Forms.FontDialog();
-            this.colorDialog1 = new System.Windows.Forms.ColorDialog();
-
-            // Status Strip
-            this.statusStrip1 = new System.Windows.Forms.StatusStrip();
-            this.toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.toolStripProgressBar1 = new System.Windows.Forms.ToolStripProgressBar();
-            this.toolStripStatusLabel2 = new System.Windows.Forms.ToolStripStatusLabel();
-
-            // Split Container
-            this.splitContainer1 = new System.Windows.Forms.SplitContainer();
-
-            // Left Panel - Directory and Filters
-            this.panelLeft = new System.Windows.Forms.Panel();
-            this.groupBoxDirectory = new System.Windows.Forms.GroupBox();
-            this.Button_Browse = new System.Windows.Forms.Button();
-            this.txtRootDirectory = new System.Windows.Forms.TextBox();
-            this.lblRootDirectory = new System.Windows.Forms.Label();
-            this.Button_Scan = new System.Windows.Forms.Button();
-
-            this.groupBoxFilters = new System.Windows.Forms.GroupBox();
-            this.lblIncludePatterns = new System.Windows.Forms.Label();
-            this.txtIncludePatterns = new System.Windows.Forms.TextBox();
-            this.lblExcludePatterns = new System.Windows.Forms.Label();
-            this.txtExcludePatterns = new System.Windows.Forms.TextBox();
-            this.Check_CSharp = new System.Windows.Forms.CheckBox();
-            this.Check_Cpp = new System.Windows.Forms.CheckBox();
-            this.Check_Headers = new System.Windows.Forms.CheckBox();
-
-            this.groupBoxKindFilter = new System.Windows.Forms.GroupBox();
-            this.clbKindFilter = new System.Windows.Forms.CheckedListBox();
-            this.Button_SelectAllKinds = new System.Windows.Forms.Button();
-            this.Button_ClearAllKinds = new System.Windows.Forms.Button();
-
-            this.groupBoxSearch = new System.Windows.Forms.GroupBox();
-            this.txtSearch = new System.Windows.Forms.TextBox();
-            this.lblSearch = new System.Windows.Forms.Label();
-            this.Check_CaseSensitive = new System.Windows.Forms.CheckBox();
-            this.Button_Search = new System.Windows.Forms.Button();
-            this.Button_ClearSearch = new System.Windows.Forms.Button();
-
-            // Right Panel - Results
-            this.panelRight = new System.Windows.Forms.Panel();
-            this.tabControl1 = new System.Windows.Forms.TabControl();
-            this.tabPageTree = new System.Windows.Forms.TabPage();
-            this.treeViewResults = new System.Windows.Forms.TreeView();
-            this.tabPageGrid = new System.Windows.Forms.TabPage();
-            this.Data_Grid_View_Results = new System.Windows.Forms.DataGridView();
-            this.tabPageSummary = new System.Windows.Forms.TabPage();
-            this.txtSummary = new System.Windows.Forms.TextBox();
-
-            // Context Menu for TreeView
-            this.contextMenuTree = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.copyNameToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.copyFullPathToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.openFileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-
-            // Folder Browser Dialog
-            this.folderBrowserDialog1 = new System.Windows.Forms.FolderBrowserDialog();
-            this.saveFileDialog1 = new System.Windows.Forms.SaveFileDialog();
-
-            // Suspend layout during initialization
-            this.menuStrip1.SuspendLayout();
-            this.statusStrip1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
-            this.splitContainer1.Panel1.SuspendLayout();
-            this.splitContainer1.Panel2.SuspendLayout();
-            this.splitContainer1.SuspendLayout();
-            this.panelLeft.SuspendLayout();
-            this.groupBoxDirectory.SuspendLayout();
-            this.groupBoxFilters.SuspendLayout();
-            this.groupBoxKindFilter.SuspendLayout();
-            this.groupBoxSearch.SuspendLayout();
-            this.panelRight.SuspendLayout();
-            this.tabControl1.SuspendLayout();
-            this.tabPageTree.SuspendLayout();
-            this.tabPageGrid.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.Data_Grid_View_Results)).BeginInit();
-            this.tabPageSummary.SuspendLayout();
-            this.contextMenuTree.SuspendLayout();
-            this.SuspendLayout();
-
-            //
-            // menuStrip1
-            //
-            this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.fileToolStripMenuItem,
-                this.viewToolStripMenuItem,
-                this.optionsToolStripMenuItem,
-                this.helpToolStripMenuItem });
-            this.menuStrip1.Location = new System.Drawing.Point(0, 0);
-            this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(1200, 24);
-            this.menuStrip1.TabIndex = 0;
-            this.menuStrip1.Text = "menuStrip1";
-
-            //
-            // fileToolStripMenuItem
-            //
-            this.fileToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.openDirectoryToolStripMenuItem,
-                this.toolStripSeparator1,
-                this.exportJsonToolStripMenuItem,
-                this.exportSummaryToolStripMenuItem,
-                this.toolStripSeparator2,
-                this.exitToolStripMenuItem });
-            this.fileToolStripMenuItem.Name = "fileToolStripMenuItem";
-            this.fileToolStripMenuItem.Size = new System.Drawing.Size(37, 20);
-            this.fileToolStripMenuItem.Text = "&File";
-
-            //
-            // openDirectoryToolStripMenuItem
-            //
-            this.openDirectoryToolStripMenuItem.Name = "openDirectoryToolStripMenuItem";
-            this.openDirectoryToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O)));
-            this.openDirectoryToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
-            this.openDirectoryToolStripMenuItem.Text = "&Open Directory...";
-            this.openDirectoryToolStripMenuItem.Click += new System.EventHandler(this.Open_Directory_Tool_Strip_Menu_Item_Click);
-
-            //
-            // exportJsonToolStripMenuItem
-            //
-            this.exportJsonToolStripMenuItem.Name = "exportJsonToolStripMenuItem";
-            this.exportJsonToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S)));
-            this.exportJsonToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
-            this.exportJsonToolStripMenuItem.Text = "Export to &JSON...";
-            this.exportJsonToolStripMenuItem.Click += new System.EventHandler(this.Export_Json_Tool_Strip_Menu_Itm_Click);
-
-            //
-            // exportSummaryToolStripMenuItem
-            //
-            this.exportSummaryToolStripMenuItem.Name = "exportSummaryToolStripMenuItem";
-            this.exportSummaryToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
-            this.exportSummaryToolStripMenuItem.Text = "Export &Summary...";
-            this.exportSummaryToolStripMenuItem.Click += new System.EventHandler(this.Export_Summary_Tool_Strip_Menu_Item_Click);
-
-            //
-            // exitToolStripMenuItem
-            //
-            this.exitToolStripMenuItem.Name = "exitToolStripMenuItem";
-            this.exitToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Alt | System.Windows.Forms.Keys.F4)));
-            this.exitToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
-            this.exitToolStripMenuItem.Text = "E&xit";
-            this.exitToolStripMenuItem.Click += new System.EventHandler(this.Exit_Tool_Strip_menu_Item_Claick);
-
-            //
-            // viewToolStripMenuItem
-            //
-            this.viewToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.expandAllToolStripMenuItem,
-                this.collapseAllToolStripMenuItem });
-            this.viewToolStripMenuItem.Name = "viewToolStripMenuItem";
-            this.viewToolStripMenuItem.Size = new System.Drawing.Size(44, 20);
-            this.viewToolStripMenuItem.Text = "&View";
-
-            //
-            // expandAllToolStripMenuItem
-            //
-            this.expandAllToolStripMenuItem.Name = "expandAllToolStripMenuItem";
-            this.expandAllToolStripMenuItem.Size = new System.Drawing.Size(136, 22);
-            this.expandAllToolStripMenuItem.Text = "&Expand All";
-            this.expandAllToolStripMenuItem.Click += new System.EventHandler(this.Expand_All_Tool_Strip_Menu_Item_Click);
-
-            //
-            // collapseAllToolStripMenuItem
-            //
-            this.collapseAllToolStripMenuItem.Name = "collapseAllToolStripMenuItem";
-            this.collapseAllToolStripMenuItem.Size = new System.Drawing.Size(136, 22);
-            this.collapseAllToolStripMenuItem.Text = "&Collapse All";
-            this.collapseAllToolStripMenuItem.Click += new System.EventHandler(this.Collapse_All_Tool_Strip_Menu_Item_Click);
-
-            //
-            // helpToolStripMenuItem
-            //
-            this.helpToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.aboutToolStripMenuItem });
-            this.helpToolStripMenuItem.Name = "helpToolStripMenuItem";
-            this.helpToolStripMenuItem.Size = new System.Drawing.Size(44, 20);
-            this.helpToolStripMenuItem.Text = "&Help";
-
-            //
-            // aboutToolStripMenuItem
-            //
-            this.aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
-            this.aboutToolStripMenuItem.Size = new System.Drawing.Size(107, 22);
-            this.aboutToolStripMenuItem.Text = "&About";
-            this.aboutToolStripMenuItem.Click += new System.EventHandler(this.About_Tool_Strip_Menu_Item_Click);
-
-            //
-            // optionsToolStripMenuItem
-            //
-            this.optionsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.treeViewFontToolStripMenuItem,
-                this.treeViewForeColorToolStripMenuItem,
-                this.treeViewBackColorToolStripMenuItem,
-                this.toolStripSeparator3,
-                this.gridViewFontToolStripMenuItem,
-                this.gridViewForeColorToolStripMenuItem,
-                this.gridViewBackColorToolStripMenuItem,
-                this.toolStripSeparator4,
-                this.summaryFontToolStripMenuItem,
-                this.summaryForeColorToolStripMenuItem,
-                this.summaryBackColorToolStripMenuItem,
-                this.toolStripSeparator5,
-                this.resetToDefaultsToolStripMenuItem,
-                this.toolStripSeparator6,
-                this.saveSettingsToolStripMenuItem,
-                this.autoSaveOnExitToolStripMenuItem });
-            this.optionsToolStripMenuItem.Name = "optionsToolStripMenuItem";
-            this.optionsToolStripMenuItem.Size = new System.Drawing.Size(61, 20);
-            this.optionsToolStripMenuItem.Text = "&Options";
-
-            //
-            // treeViewFontToolStripMenuItem
-            //
-            this.treeViewFontToolStripMenuItem.Name = "treeViewFontToolStripMenuItem";
-            this.treeViewFontToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.treeViewFontToolStripMenuItem.Text = "Tree View &Font...";
-            this.treeViewFontToolStripMenuItem.Click += new System.EventHandler(this.Tree_View_Font_Tool_Strip_Menu_Item_Click);
-
-            //
-            // treeViewForeColorToolStripMenuItem
-            //
-            this.treeViewForeColorToolStripMenuItem.Name = "treeViewForeColorToolStripMenuItem";
-            this.treeViewForeColorToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.treeViewForeColorToolStripMenuItem.Text = "Tree View &Text Color...";
-            this.treeViewForeColorToolStripMenuItem.Click += new System.EventHandler(this.Tree_View_Fore_Color_Tool_Strip_Menu_Item_Click);
-
-            //
-            // treeViewBackColorToolStripMenuItem
-            //
-            this.treeViewBackColorToolStripMenuItem.Name = "treeViewBackColorToolStripMenuItem";
-            this.treeViewBackColorToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.treeViewBackColorToolStripMenuItem.Text = "Tree View &Background Color...";
-            this.treeViewBackColorToolStripMenuItem.Click += new System.EventHandler(this.Tree_View_Back_Color_Tool_Strip_Menu_Item_Click);
-
-            //
-            // gridViewFontToolStripMenuItem
-            //
-            this.gridViewFontToolStripMenuItem.Name = "gridViewFontToolStripMenuItem";
-            this.gridViewFontToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.gridViewFontToolStripMenuItem.Text = "Grid View F&ont...";
-            this.gridViewFontToolStripMenuItem.Click += new System.EventHandler(this.Grid_View_Font_Tool_Strip_Menu_Item_Click);
-
-            //
-            // gridViewForeColorToolStripMenuItem
-            //
-            this.gridViewForeColorToolStripMenuItem.Name = "gridViewForeColorToolStripMenuItem";
-            this.gridViewForeColorToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.gridViewForeColorToolStripMenuItem.Text = "Grid View Te&xt Color...";
-            this.gridViewForeColorToolStripMenuItem.Click += new System.EventHandler(this.Grid_View_Fore_Color_Tool_Strip_Menu_Item_Click);
-
-            //
-            // gridViewBackColorToolStripMenuItem
-            //
-            this.gridViewBackColorToolStripMenuItem.Name = "gridViewBackColorToolStripMenuItem";
-            this.gridViewBackColorToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.gridViewBackColorToolStripMenuItem.Text = "Grid View Back&ground Color...";
-            this.gridViewBackColorToolStripMenuItem.Click += new System.EventHandler(this.Grid_View_Back_Color_Tool_Strip_Menu_Item_Click);
-
-            //
-            // summaryFontToolStripMenuItem
-            //
-            this.summaryFontToolStripMenuItem.Name = "summaryFontToolStripMenuItem";
-            this.summaryFontToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.summaryFontToolStripMenuItem.Text = "Summary Fo&nt...";
-            this.summaryFontToolStripMenuItem.Click += new System.EventHandler(this.Summary_Font_Tool_Strip_Menu_Item_Click);
-
-            //
-            // summaryForeColorToolStripMenuItem
-            //
-            this.summaryForeColorToolStripMenuItem.Name = "summaryForeColorToolStripMenuItem";
-            this.summaryForeColorToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.summaryForeColorToolStripMenuItem.Text = "Summary Text Co&lor...";
-            this.summaryForeColorToolStripMenuItem.Click += new System.EventHandler(this.Summary_ForeColor_Tool_Strip_Menu_Item_Click);
-
-            //
-            // summaryBackColorToolStripMenuItem
-            //
-            this.summaryBackColorToolStripMenuItem.Name = "summaryBackColorToolStripMenuItem";
-            this.summaryBackColorToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.summaryBackColorToolStripMenuItem.Text = "Summary Bac&kground Color...";
-            this.summaryBackColorToolStripMenuItem.Click += new System.EventHandler(this.Summary_Back_Color_Tool_Strip_Menu_Item_Click);
-
-            //
-            // resetToDefaultsToolStripMenuItem
-            //
-            this.resetToDefaultsToolStripMenuItem.Name = "resetToDefaultsToolStripMenuItem";
-            this.resetToDefaultsToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.resetToDefaultsToolStripMenuItem.Text = "&Reset to Defaults";
-            this.resetToDefaultsToolStripMenuItem.Click += new System.EventHandler(this.Reset_To_Defaults_Tool_Strip_Menu_Item_Click);
-
-            //
-            // saveSettingsToolStripMenuItem
-            //
-            this.saveSettingsToolStripMenuItem.Name = "saveSettingsToolStripMenuItem";
-            this.saveSettingsToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.saveSettingsToolStripMenuItem.Text = "&Save Settings Now";
-            this.saveSettingsToolStripMenuItem.Click += new System.EventHandler(this.Save_Settings_Tool_Strip_Menu_Item_Click);
-
-            //
-            // autoSaveOnExitToolStripMenuItem
-            //
-            this.autoSaveOnExitToolStripMenuItem.Name = "autoSaveOnExitToolStripMenuItem";
-            this.autoSaveOnExitToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.autoSaveOnExitToolStripMenuItem.Text = "&Auto-Save on Exit";
-            this.autoSaveOnExitToolStripMenuItem.CheckOnClick = true;
-            this.autoSaveOnExitToolStripMenuItem.Checked = true;
-            this.autoSaveOnExitToolStripMenuItem.Click += new System.EventHandler(this.Auto_Save_On_Exit_Tool_Strip_Menu_Item_Click);
-
-            //
-            // fontDialog1
-            //
-            this.fontDialog1.ShowColor = false;
-
-            //
-            // colorDialog1
-            //
-            this.colorDialog1.AnyColor = true;
-            this.colorDialog1.FullOpen = true;
-
-            //
-            // statusStrip1
-            //
-            this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.toolStripStatusLabel1,
-                this.toolStripProgressBar1,
-                this.toolStripStatusLabel2 });
-            this.statusStrip1.Location = new System.Drawing.Point(0, 664);
-            this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Padding = new System.Windows.Forms.Padding(1, 0, 16, 0);
-            this.statusStrip1.Size = new System.Drawing.Size(1200, 36);
-            this.statusStrip1.TabIndex = 1;
-            this.statusStrip1.Text = "statusStrip1";
-
-            //
-            // toolStripStatusLabel1
-            //
-            this.toolStripStatusLabel1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.toolStripStatusLabel1.Name = "toolStripStatusLabel1";
-            this.toolStripStatusLabel1.Size = new System.Drawing.Size(52, 31);
-            this.toolStripStatusLabel1.Text = "Ready";
-
-            //
-            // toolStripProgressBar1
-            //
-            this.toolStripProgressBar1.Name = "toolStripProgressBar1";
-            this.toolStripProgressBar1.Size = new System.Drawing.Size(200, 30);
-            this.toolStripProgressBar1.Visible = false;
-
-            //
-            // toolStripStatusLabel2
-            //
-            this.toolStripStatusLabel2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.toolStripStatusLabel2.Name = "toolStripStatusLabel2";
-            this.toolStripStatusLabel2.Size = new System.Drawing.Size(0, 31);
-            this.toolStripStatusLabel2.Spring = true;
-            this.toolStripStatusLabel2.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-
-            //
-            // splitContainer1
-            //
-            this.splitContainer1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.splitContainer1.Location = new System.Drawing.Point(0, 24);
-            this.splitContainer1.Name = "splitContainer1";
-            this.splitContainer1.Panel1.Controls.Add(this.panelLeft);
-            this.splitContainer1.Panel2.Controls.Add(this.panelRight);
-            this.splitContainer1.Size = new System.Drawing.Size(1200, 654);
-            this.splitContainer1.SplitterDistance = 320;
-            this.splitContainer1.TabIndex = 2;
-
-            //
-            // panelLeft
-            //
-            this.panelLeft.AutoScroll = true;
-            this.panelLeft.Controls.Add(this.groupBoxSearch);
-            this.panelLeft.Controls.Add(this.groupBoxKindFilter);
-            this.panelLeft.Controls.Add(this.groupBoxFilters);
-            this.panelLeft.Controls.Add(this.groupBoxDirectory);
-            this.panelLeft.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelLeft.Name = "panelLeft";
-            this.panelLeft.Padding = new System.Windows.Forms.Padding(5);
-
-            //
-            // groupBoxDirectory
-            //
-            this.groupBoxDirectory.Controls.Add(this.Button_Scan);
-            this.groupBoxDirectory.Controls.Add(this.Button_Browse);
-            this.groupBoxDirectory.Controls.Add(this.txtRootDirectory);
-            this.groupBoxDirectory.Controls.Add(this.lblRootDirectory);
-            this.groupBoxDirectory.Dock = System.Windows.Forms.DockStyle.Top;
-            this.groupBoxDirectory.Location = new System.Drawing.Point(5, 5);
-            this.groupBoxDirectory.Name = "groupBoxDirectory";
-            this.groupBoxDirectory.Padding = new System.Windows.Forms.Padding(8);
-            this.groupBoxDirectory.Size = new System.Drawing.Size(310, 110);
-            this.groupBoxDirectory.TabIndex = 0;
-            this.groupBoxDirectory.TabStop = false;
-            this.groupBoxDirectory.Text = "Source Directory";
-
-            //
-            // lblRootDirectory
-            //
-            this.lblRootDirectory.AutoSize = true;
-            this.lblRootDirectory.Location = new System.Drawing.Point(11, 24);
-            this.lblRootDirectory.Name = "lblRootDirectory";
-            this.lblRootDirectory.Size = new System.Drawing.Size(79, 13);
-            this.lblRootDirectory.TabIndex = 0;
-            this.lblRootDirectory.Text = "Root Directory:";
-
-            //
-            // txtRootDirectory
-            //
-            this.txtRootDirectory.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtRootDirectory.Location = new System.Drawing.Point(11, 40);
-            this.txtRootDirectory.Name = "txtRootDirectory";
-            this.txtRootDirectory.Size = new System.Drawing.Size(250, 20);
-            this.txtRootDirectory.TabIndex = 1;
-
-            //
-            // Button_Browse
-            //
-            this.Button_Browse.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.Button_Browse.Location = new System.Drawing.Point(267, 38);
-            this.Button_Browse.Name = "Button_Browse";
-            this.Button_Browse.Size = new System.Drawing.Size(32, 23);
-            this.Button_Browse.TabIndex = 2;
-            this.Button_Browse.Text = "...";
-            this.Button_Browse.UseVisualStyleBackColor = true;
-            this.Button_Browse.Click += new System.EventHandler(this.Button_Browse_Click);
-
-            //
-            // Button_Scan
-            //
-            this.Button_Scan.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.Button_Scan.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.Button_Scan.Location = new System.Drawing.Point(11, 70);
-            this.Button_Scan.Name = "Button_Scan";
-            this.Button_Scan.Size = new System.Drawing.Size(288, 30);
-            this.Button_Scan.TabIndex = 3;
-            this.Button_Scan.Text = "Scan Directory";
-            this.Button_Scan.UseVisualStyleBackColor = true;
-            this.Button_Scan.Click += new System.EventHandler(this.Button_Scan_Click);
-
-            //
-            // groupBoxFilters
-            //
-            this.groupBoxFilters.Controls.Add(this.Check_Headers);
-            this.groupBoxFilters.Controls.Add(this.Check_Cpp);
-            this.groupBoxFilters.Controls.Add(this.Check_CSharp);
-            this.groupBoxFilters.Controls.Add(this.txtExcludePatterns);
-            this.groupBoxFilters.Controls.Add(this.lblExcludePatterns);
-            this.groupBoxFilters.Controls.Add(this.txtIncludePatterns);
-            this.groupBoxFilters.Controls.Add(this.lblIncludePatterns);
-            this.groupBoxFilters.Dock = System.Windows.Forms.DockStyle.Top;
-            this.groupBoxFilters.Location = new System.Drawing.Point(5, 115);
-            this.groupBoxFilters.Name = "groupBoxFilters";
-            this.groupBoxFilters.Padding = new System.Windows.Forms.Padding(8);
-            this.groupBoxFilters.Size = new System.Drawing.Size(310, 155);
-            this.groupBoxFilters.TabIndex = 1;
-            this.groupBoxFilters.TabStop = false;
-            this.groupBoxFilters.Text = "File Filters";
-
-            //
-            // lblIncludePatterns
-            //
-            this.lblIncludePatterns.AutoSize = true;
-            this.lblIncludePatterns.Location = new System.Drawing.Point(11, 20);
-            this.lblIncludePatterns.Name = "lblIncludePatterns";
-            this.lblIncludePatterns.Size = new System.Drawing.Size(129, 13);
-            this.lblIncludePatterns.TabIndex = 0;
-            this.lblIncludePatterns.Text = "Include Patterns (comma):";
-
-            //
-            // txtIncludePatterns
-            //
-            this.txtIncludePatterns.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtIncludePatterns.Location = new System.Drawing.Point(11, 36);
-            this.txtIncludePatterns.Name = "txtIncludePatterns";
-            this.txtIncludePatterns.Size = new System.Drawing.Size(288, 20);
-            this.txtIncludePatterns.TabIndex = 1;
-            this.txtIncludePatterns.Text = "*.cs, *.c, *.cpp, *.h, *.hpp";
-
-            //
-            // lblExcludePatterns
-            //
-            this.lblExcludePatterns.AutoSize = true;
-            this.lblExcludePatterns.Location = new System.Drawing.Point(11, 62);
-            this.lblExcludePatterns.Name = "lblExcludePatterns";
-            this.lblExcludePatterns.Size = new System.Drawing.Size(134, 13);
-            this.lblExcludePatterns.TabIndex = 2;
-            this.lblExcludePatterns.Text = "Exclude Dirs (comma sep):";
-
-            //
-            // txtExcludePatterns
-            //
-            this.txtExcludePatterns.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtExcludePatterns.Location = new System.Drawing.Point(11, 78);
-            this.txtExcludePatterns.Name = "txtExcludePatterns";
-            this.txtExcludePatterns.Size = new System.Drawing.Size(288, 20);
-            this.txtExcludePatterns.TabIndex = 3;
-            this.txtExcludePatterns.Text = "bin, obj, .git, .vs, node_modules, .history";
-
-            //
-            // Check_CSharp
-            //
-            this.Check_CSharp.AutoSize = true;
-            this.Check_CSharp.Checked = true;
-            this.Check_CSharp.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.Check_CSharp.Location = new System.Drawing.Point(14, 110);
-            this.Check_CSharp.Name = "Check_CSharp";
-            this.Check_CSharp.Size = new System.Drawing.Size(66, 17);
-            this.Check_CSharp.TabIndex = 4;
-            this.Check_CSharp.Text = "C# (.cs)";
-            this.Check_CSharp.UseVisualStyleBackColor = true;
-            this.Check_CSharp.CheckedChanged += new System.EventHandler(this.Check_File_Type_Checked_Changed);
-
-            //
-            // Check_Cpp
-            //
-            this.Check_Cpp.AutoSize = true;
-            this.Check_Cpp.Checked = true;
-            this.Check_Cpp.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.Check_Cpp.Location = new System.Drawing.Point(90, 110);
-            this.Check_Cpp.Name = "Check_Cpp";
-            this.Check_Cpp.Size = new System.Drawing.Size(89, 17);
-            this.Check_Cpp.TabIndex = 5;
-            this.Check_Cpp.Text = "C/C++ (.c/.cpp)";
-            this.Check_Cpp.UseVisualStyleBackColor = true;
-            this.Check_Cpp.CheckedChanged += new System.EventHandler(this.Check_File_Type_Checked_Changed);
-
-            //
-            // Check_Headers
-            //
-            this.Check_Headers.AutoSize = true;
-            this.Check_Headers.Checked = true;
-            this.Check_Headers.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.Check_Headers.Location = new System.Drawing.Point(14, 130);
-            this.Check_Headers.Name = "Check_Headers";
-            this.Check_Headers.Size = new System.Drawing.Size(103, 17);
-            this.Check_Headers.TabIndex = 6;
-            this.Check_Headers.Text = "Headers (.h/.hpp)";
-            this.Check_Headers.UseVisualStyleBackColor = true;
-            this.Check_Headers.CheckedChanged += new System.EventHandler(this.Check_File_Type_Checked_Changed);
-
-            //
-            // groupBoxKindFilter
-            //
-            this.groupBoxKindFilter.Controls.Add(this.Button_ClearAllKinds);
-            this.groupBoxKindFilter.Controls.Add(this.Button_SelectAllKinds);
-            this.groupBoxKindFilter.Controls.Add(this.clbKindFilter);
-            this.groupBoxKindFilter.Dock = System.Windows.Forms.DockStyle.Top;
-            this.groupBoxKindFilter.Location = new System.Drawing.Point(5, 270);
-            this.groupBoxKindFilter.Name = "groupBoxKindFilter";
-            this.groupBoxKindFilter.Padding = new System.Windows.Forms.Padding(8);
-            this.groupBoxKindFilter.Size = new System.Drawing.Size(310, 200);
-            this.groupBoxKindFilter.TabIndex = 2;
-            this.groupBoxKindFilter.TabStop = false;
-            this.groupBoxKindFilter.Text = "Show Entry Types";
-
-            //
-            // clbKindFilter
-            //
-            this.clbKindFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.clbKindFilter.CheckOnClick = true;
-            this.clbKindFilter.FormattingEnabled = true;
-            this.clbKindFilter.Location = new System.Drawing.Point(11, 20);
-            this.clbKindFilter.Name = "clbKindFilter";
-            this.clbKindFilter.Size = new System.Drawing.Size(288, 139);
-            this.clbKindFilter.TabIndex = 0;
-            this.clbKindFilter.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.Clb_Kind_FilterItem_Check);
-
-            //
-            // Button_SelectAllKinds
-            //
-            this.Button_SelectAllKinds.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.Button_SelectAllKinds.Location = new System.Drawing.Point(11, 168);
-            this.Button_SelectAllKinds.Name = "Button_SelectAllKinds";
-            this.Button_SelectAllKinds.Size = new System.Drawing.Size(75, 23);
-            this.Button_SelectAllKinds.TabIndex = 1;
-            this.Button_SelectAllKinds.Text = "Select All";
-            this.Button_SelectAllKinds.UseVisualStyleBackColor = true;
-            this.Button_SelectAllKinds.Click += new System.EventHandler(this.Button_Select_All_Kinds_Click);
-
-            //
-            // Button_ClearAllKinds
-            //
-            this.Button_ClearAllKinds.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.Button_ClearAllKinds.Location = new System.Drawing.Point(92, 168);
-            this.Button_ClearAllKinds.Name = "Button_ClearAllKinds";
-            this.Button_ClearAllKinds.Size = new System.Drawing.Size(75, 23);
-            this.Button_ClearAllKinds.TabIndex = 2;
-            this.Button_ClearAllKinds.Text = "Clear All";
-            this.Button_ClearAllKinds.UseVisualStyleBackColor = true;
-            this.Button_ClearAllKinds.Click += new System.EventHandler(this.Button_Clear_All_Kinds_Click);
-
-            //
-            // groupBoxSearch
-            //
-            this.groupBoxSearch.Controls.Add(this.Button_ClearSearch);
-            this.groupBoxSearch.Controls.Add(this.Button_Search);
-            this.groupBoxSearch.Controls.Add(this.Check_CaseSensitive);
-            this.groupBoxSearch.Controls.Add(this.txtSearch);
-            this.groupBoxSearch.Controls.Add(this.lblSearch);
-            this.groupBoxSearch.Dock = System.Windows.Forms.DockStyle.Top;
-            this.groupBoxSearch.Location = new System.Drawing.Point(5, 470);
-            this.groupBoxSearch.Name = "groupBoxSearch";
-            this.groupBoxSearch.Padding = new System.Windows.Forms.Padding(8);
-            this.groupBoxSearch.Size = new System.Drawing.Size(310, 105);
-            this.groupBoxSearch.TabIndex = 3;
-            this.groupBoxSearch.TabStop = false;
-            this.groupBoxSearch.Text = "Search";
-
-            //
-            // lblSearch
-            //
-            this.lblSearch.AutoSize = true;
-            this.lblSearch.Location = new System.Drawing.Point(11, 20);
-            this.lblSearch.Name = "lblSearch";
-            this.lblSearch.Size = new System.Drawing.Size(122, 13);
-            this.lblSearch.TabIndex = 0;
-            this.lblSearch.Text = "Search by Name (regex):";
-
-            //
-            // txtSearch
-            //
-            this.txtSearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtSearch.Location = new System.Drawing.Point(11, 36);
-            this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(288, 20);
-            this.txtSearch.TabIndex = 1;
-            this.txtSearch.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Text_Search_Key_Down);
-
-            //
-            // Check_CaseSensitive
-            //
-            this.Check_CaseSensitive.AutoSize = true;
-            this.Check_CaseSensitive.Location = new System.Drawing.Point(14, 62);
-            this.Check_CaseSensitive.Name = "Check_CaseSensitive";
-            this.Check_CaseSensitive.Size = new System.Drawing.Size(94, 17);
-            this.Check_CaseSensitive.TabIndex = 2;
-            this.Check_CaseSensitive.Text = "Case Sensitive";
-            this.Check_CaseSensitive.UseVisualStyleBackColor = true;
-
-            //
-            // Button_Search
-            //
-            this.Button_Search.Location = new System.Drawing.Point(140, 58);
-            this.Button_Search.Name = "Button_Search";
-            this.Button_Search.Size = new System.Drawing.Size(75, 23);
-            this.Button_Search.TabIndex = 3;
-            this.Button_Search.Text = "Search";
-            this.Button_Search.UseVisualStyleBackColor = true;
-            this.Button_Search.Click += new System.EventHandler(this.Button_Search_Click);
-
-            //
-            // Button_ClearSearch
-            //
-            this.Button_ClearSearch.Location = new System.Drawing.Point(224, 58);
-            this.Button_ClearSearch.Name = "Button_ClearSearch";
-            this.Button_ClearSearch.Size = new System.Drawing.Size(75, 23);
-            this.Button_ClearSearch.TabIndex = 4;
-            this.Button_ClearSearch.Text = "Clear";
-            this.Button_ClearSearch.UseVisualStyleBackColor = true;
-            this.Button_ClearSearch.Click += new System.EventHandler(this.Button_Clear_Search_Click);
-
-            //
-            // panelRight
-            //
-            this.panelRight.Controls.Add(this.tabControl1);
-            this.panelRight.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelRight.Name = "panelRight";
-            this.panelRight.Padding = new System.Windows.Forms.Padding(5);
-
-            //
-            // tabControl1
-            //
-            this.tabControl1.Controls.Add(this.tabPageTree);
-            this.tabControl1.Controls.Add(this.tabPageGrid);
-            this.tabControl1.Controls.Add(this.tabPageSummary);
-            this.tabControl1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tabControl1.Location = new System.Drawing.Point(5, 5);
-            this.tabControl1.Name = "tabControl1";
-            this.tabControl1.SelectedIndex = 0;
-            this.tabControl1.Size = new System.Drawing.Size(866, 644);
-            this.tabControl1.TabIndex = 0;
-
-            //
-            // tabPageTree
-            //
-            this.tabPageTree.Controls.Add(this.treeViewResults);
-            this.tabPageTree.Location = new System.Drawing.Point(4, 22);
-            this.tabPageTree.Name = "tabPageTree";
-            this.tabPageTree.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageTree.Size = new System.Drawing.Size(858, 618);
-            this.tabPageTree.TabIndex = 0;
-            this.tabPageTree.Text = "Tree View";
-            this.tabPageTree.UseVisualStyleBackColor = true;
-
-            //
-            // treeViewResults
-            //
-            this.treeViewResults.ContextMenuStrip = this.contextMenuTree;
-            this.treeViewResults.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.treeViewResults.Font = new System.Drawing.Font("Consolas", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.treeViewResults.Location = new System.Drawing.Point(3, 3);
-            this.treeViewResults.Name = "treeViewResults";
-            this.treeViewResults.Size = new System.Drawing.Size(852, 612);
-            this.treeViewResults.TabIndex = 0;
-            this.treeViewResults.NodeMouseDoubleClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.Tree_View_Results_Node_Mouse_Double_Click);
-
-            //
-            // tabPageGrid
-            //
-            this.tabPageGrid.Controls.Add(this.Data_Grid_View_Results);
-            this.tabPageGrid.Location = new System.Drawing.Point(4, 22);
-            this.tabPageGrid.Name = "tabPageGrid";
-            this.tabPageGrid.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageGrid.Size = new System.Drawing.Size(858, 618);
-            this.tabPageGrid.TabIndex = 1;
-            this.tabPageGrid.Text = "Grid View";
-            this.tabPageGrid.UseVisualStyleBackColor = true;
-
-            //
-            // dataGridViewResults
-            //
-            this.Data_Grid_View_Results.AllowUserToAddRows = false;
-            this.Data_Grid_View_Results.AllowUserToDeleteRows = false;
-            this.Data_Grid_View_Results.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.Data_Grid_View_Results.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.Data_Grid_View_Results.ColumnHeadersDefaultCellStyle.Padding = new System.Windows.Forms.Padding(0);
-            this.Data_Grid_View_Results.ColumnHeadersDefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            this.Data_Grid_View_Results.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.Data_Grid_View_Results.Location = new System.Drawing.Point(3, 3);
-            this.Data_Grid_View_Results.Name = "Data_Grid_View_Results";
-            this.Data_Grid_View_Results.ReadOnly = true;
-            this.Data_Grid_View_Results.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.Data_Grid_View_Results.Size = new System.Drawing.Size(852, 612);
-            this.Data_Grid_View_Results.TabIndex = 0;
-            this.Data_Grid_View_Results.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.Dat_Grid_View_Results_Cell_Double_Click);
-
-            //
-            // tabPageSummary
-            //
-            this.tabPageSummary.Controls.Add(this.txtSummary);
-            this.tabPageSummary.Location = new System.Drawing.Point(4, 22);
-            this.tabPageSummary.Name = "tabPageSummary";
-            this.tabPageSummary.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageSummary.Size = new System.Drawing.Size(858, 618);
-            this.tabPageSummary.TabIndex = 2;
-            this.tabPageSummary.Text = "Summary";
-            this.tabPageSummary.UseVisualStyleBackColor = true;
-
-            //
-            // txtSummary
-            //
-            this.txtSummary.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtSummary.Font = new System.Drawing.Font("Consolas", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtSummary.Location = new System.Drawing.Point(3, 3);
-            this.txtSummary.Multiline = true;
-            this.txtSummary.Name = "txtSummary";
-            this.txtSummary.ReadOnly = true;
-            this.txtSummary.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.txtSummary.Size = new System.Drawing.Size(852, 612);
-            this.txtSummary.TabIndex = 0;
-            this.txtSummary.WordWrap = false;
-
-            //
-            // contextMenuTree
-            //
-            this.contextMenuTree.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.copyNameToolStripMenuItem,
-                this.copyFullPathToolStripMenuItem,
-                this.openFileToolStripMenuItem });
-            this.contextMenuTree.Name = "contextMenuTree";
-            this.contextMenuTree.Size = new System.Drawing.Size(153, 70);
-
-            //
-            // copyNameToolStripMenuItem
-            //
-            this.copyNameToolStripMenuItem.Name = "copyNameToolStripMenuItem";
-            this.copyNameToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
-            this.copyNameToolStripMenuItem.Text = "Copy Name";
-            this.copyNameToolStripMenuItem.Click += new System.EventHandler(this.Copy_Name_Tool_Strip_Menu_Item_Click);
-
-            //
-            // copyFullPathToolStripMenuItem
-            //
-            this.copyFullPathToolStripMenuItem.Name = "copyFullPathToolStripMenuItem";
-            this.copyFullPathToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
-            this.copyFullPathToolStripMenuItem.Text = "Copy File Path";
-            this.copyFullPathToolStripMenuItem.Click += new System.EventHandler(this.Copy_Full_Path_Tool_Strip_Menu_Item_Click);
-
-            //
-            // openFileToolStripMenuItem
-            //
-            this.openFileToolStripMenuItem.Name = "openFileToolStripMenuItem";
-            this.openFileToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
-            this.openFileToolStripMenuItem.Text = "Open in Editor";
-            this.openFileToolStripMenuItem.Click += new System.EventHandler(this.Open_File_Tool_Strip_Menu_Item_Click);
-
-            //
-            // folderBrowserDialog1
-            //
-            this.folderBrowserDialog1.Description = "Select the root directory to scan for source files";
-            this.folderBrowserDialog1.ShowNewFolderButton = false;
-
-            //
-            // saveFileDialog1
-            //
-            this.saveFileDialog1.DefaultExt = "json";
-            this.saveFileDialog1.Filter = "JSON files (*.json)|*.json|Text files (*.txt)|*.txt|All files (*.*)|*.*";
-            this.saveFileDialog1.Title = "Export Data Dictionary";
-
-            //
-            // Form1
-            //
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1200, 700);
-            this.Controls.Add(this.splitContainer1);
-            this.Controls.Add(this.statusStrip1);
-            this.Controls.Add(this.menuStrip1);
-            this.MainMenuStrip = this.menuStrip1;
-            this.MinimumSize = new System.Drawing.Size(800, 600);
-            this.Name = "Form1";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Data Dictionary Generator";
-            this.Load += new System.EventHandler(this.MainForm_Load);
-            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainForm_FormClosing);
-
-            // Resume layout after initialization
-            this.menuStrip1.ResumeLayout(false);
-            this.menuStrip1.PerformLayout();
-            this.statusStrip1.ResumeLayout(false);
-            this.statusStrip1.PerformLayout();
-            this.groupBoxDirectory.ResumeLayout(false);
-            this.groupBoxDirectory.PerformLayout();
-            this.groupBoxFilters.ResumeLayout(false);
-            this.groupBoxFilters.PerformLayout();
-            this.groupBoxKindFilter.ResumeLayout(false);
-            this.groupBoxSearch.ResumeLayout(false);
-            this.groupBoxSearch.PerformLayout();
-            this.panelLeft.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.Data_Grid_View_Results)).EndInit();
-            this.tabPageTree.ResumeLayout(false);
-            this.tabPageGrid.ResumeLayout(false);
-            this.tabPageSummary.ResumeLayout(false);
-            this.tabPageSummary.PerformLayout();
-            this.tabControl1.ResumeLayout(false);
-            this.panelRight.ResumeLayout(false);
-            this.splitContainer1.Panel1.ResumeLayout(false);
-            this.splitContainer1.Panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).EndInit();
-            this.splitContainer1.ResumeLayout(false);
-            this.contextMenuTree.ResumeLayout(false);
-            this.ResumeLayout(false);
-            this.PerformLayout();
-        }
-
-        #endregion
-
-        // Menu
-        private System.Windows.Forms.MenuStrip menuStrip1;
+    #region Windows Form Designer generated code
+
+    /// <summary>
+    /// Required method for Designer support - do not modify
+    /// the contents of this method with the code editor.
+    /// </summary>
+    private void InitializeComponent ( )
+    {
+      components = new System.ComponentModel.Container ( );
+      menuStrip1 = new MenuStrip ( );
+      fileToolStripMenuItem = new ToolStripMenuItem ( );
+      openDirectoryToolStripMenuItem = new ToolStripMenuItem ( );
+      toolStripSeparator1 = new ToolStripSeparator ( );
+      exportJsonToolStripMenuItem = new ToolStripMenuItem ( );
+      exportCsvToolStripMenuItem = new ToolStripMenuItem ( );
+      exportHtmlToolStripMenuItem = new ToolStripMenuItem ( );
+      exportSummaryToolStripMenuItem = new ToolStripMenuItem ( );
+      toolStripSeparator7 = new ToolStripSeparator ( );
+      saveScanToolStripMenuItem = new ToolStripMenuItem ( );
+      loadAndCompareToolStripMenuItem = new ToolStripMenuItem ( );
+      toolStripSeparator2 = new ToolStripSeparator ( );
+      exitToolStripMenuItem = new ToolStripMenuItem ( );
+      viewToolStripMenuItem = new ToolStripMenuItem ( );
+      expandAllToolStripMenuItem = new ToolStripMenuItem ( );
+      collapseAllToolStripMenuItem = new ToolStripMenuItem ( );
+      optionsToolStripMenuItem = new ToolStripMenuItem ( );
+      treeViewFontToolStripMenuItem = new ToolStripMenuItem ( );
+      treeViewForeColorToolStripMenuItem = new ToolStripMenuItem ( );
+      treeViewBackColorToolStripMenuItem = new ToolStripMenuItem ( );
+      toolStripSeparator3 = new ToolStripSeparator ( );
+      gridViewFontToolStripMenuItem = new ToolStripMenuItem ( );
+      gridViewForeColorToolStripMenuItem = new ToolStripMenuItem ( );
+      gridViewBackColorToolStripMenuItem = new ToolStripMenuItem ( );
+      toolStripSeparator4 = new ToolStripSeparator ( );
+      summaryFontToolStripMenuItem = new ToolStripMenuItem ( );
+      summaryForeColorToolStripMenuItem = new ToolStripMenuItem ( );
+      summaryBackColorToolStripMenuItem = new ToolStripMenuItem ( );
+      toolStripSeparator5 = new ToolStripSeparator ( );
+      resetToDefaultsToolStripMenuItem = new ToolStripMenuItem ( );
+      toolStripSeparator6 = new ToolStripSeparator ( );
+      saveSettingsToolStripMenuItem = new ToolStripMenuItem ( );
+      autoSaveOnExitToolStripMenuItem = new ToolStripMenuItem ( );
+      helpToolStripMenuItem = new ToolStripMenuItem ( );
+      aboutToolStripMenuItem = new ToolStripMenuItem ( );
+      openFileDialog1 = new OpenFileDialog ( );
+      fontDialog1 = new FontDialog ( );
+      colorDialog1 = new ColorDialog ( );
+      statusStrip1 = new StatusStrip ( );
+      toolStripStatusLabel1 = new ToolStripStatusLabel ( );
+      toolStripProgressBar1 = new ToolStripProgressBar ( );
+      toolStripStatusLabel2 = new ToolStripStatusLabel ( );
+      splitContainer1 = new SplitContainer ( );
+      panelLeft = new Panel ( );
+      groupBoxSearch = new GroupBox ( );
+      Button_ClearSearch = new Button ( );
+      Button_Search = new Button ( );
+      Check_CaseSensitive = new CheckBox ( );
+      txtSearch = new TextBox ( );
+      lblSearch = new Label ( );
+      groupBoxKindFilter = new GroupBox ( );
+      Button_ClearAllKinds = new Button ( );
+      Button_SelectAllKinds = new Button ( );
+      panelColorLegend = new Panel ( );
+      clbKindFilter = new CheckedListBox ( );
+      groupBoxFilters = new GroupBox ( );
+      Check_Headers = new CheckBox ( );
+      Check_Cpp = new CheckBox ( );
+      Check_CSharp = new CheckBox ( );
+      txtExcludePatterns = new TextBox ( );
+      lblExcludePatterns = new Label ( );
+      txtIncludePatterns = new TextBox ( );
+      lblIncludePatterns = new Label ( );
+      groupBoxDirectory = new GroupBox ( );
+      Button_Scan = new Button ( );
+      Button_Browse = new Button ( );
+      txtRootDirectory = new TextBox ( );
+      lblRootDirectory = new Label ( );
+      panelRight = new Panel ( );
+      tabControl1 = new TabControl ( );
+      tabPageTree = new TabPage ( );
+      treeViewResults = new TreeView ( );
+      contextMenuTree = new ContextMenuStrip ( components );
+      copyNameToolStripMenuItem = new ToolStripMenuItem ( );
+      copyFullPathToolStripMenuItem = new ToolStripMenuItem ( );
+      openFileToolStripMenuItem = new ToolStripMenuItem ( );
+      treeViewImageList = new ImageList ( components );
+      tabPageGrid = new TabPage ( );
+      Data_Grid_View_Results = new DataGridView ( );
+      tabPageSummary = new TabPage ( );
+      txtSummary = new TextBox ( );
+      folderBrowserDialog1 = new FolderBrowserDialog ( );
+      saveFileDialog1 = new SaveFileDialog ( );
+      menuStrip1.SuspendLayout ( );
+      statusStrip1.SuspendLayout ( );
+      ( (System.ComponentModel.ISupportInitialize) splitContainer1 ).BeginInit ( );
+      splitContainer1.Panel1.SuspendLayout ( );
+      splitContainer1.Panel2.SuspendLayout ( );
+      splitContainer1.SuspendLayout ( );
+      panelLeft.SuspendLayout ( );
+      groupBoxSearch.SuspendLayout ( );
+      groupBoxKindFilter.SuspendLayout ( );
+      groupBoxFilters.SuspendLayout ( );
+      groupBoxDirectory.SuspendLayout ( );
+      panelRight.SuspendLayout ( );
+      tabControl1.SuspendLayout ( );
+      tabPageTree.SuspendLayout ( );
+      contextMenuTree.SuspendLayout ( );
+      tabPageGrid.SuspendLayout ( );
+      ( (System.ComponentModel.ISupportInitialize) Data_Grid_View_Results ).BeginInit ( );
+      tabPageSummary.SuspendLayout ( );
+      SuspendLayout ( );
+      // 
+      // menuStrip1
+      // 
+      menuStrip1.Items.AddRange ( new ToolStripItem [ ] { fileToolStripMenuItem, viewToolStripMenuItem, optionsToolStripMenuItem, helpToolStripMenuItem } );
+      menuStrip1.Location = new Point ( 0, 0 );
+      menuStrip1.Name = "menuStrip1";
+      menuStrip1.Padding = new Padding ( 7, 2, 0, 2 );
+      menuStrip1.Size = new Size ( 1400, 24 );
+      menuStrip1.TabIndex = 0;
+      menuStrip1.Text = "menuStrip1";
+      // 
+      // fileToolStripMenuItem
+      // 
+      fileToolStripMenuItem.DropDownItems.AddRange ( new ToolStripItem [ ] { openDirectoryToolStripMenuItem, toolStripSeparator1, exportJsonToolStripMenuItem, exportCsvToolStripMenuItem, exportHtmlToolStripMenuItem, exportSummaryToolStripMenuItem, toolStripSeparator7, saveScanToolStripMenuItem, loadAndCompareToolStripMenuItem, toolStripSeparator2, exitToolStripMenuItem } );
+      fileToolStripMenuItem.Name = "fileToolStripMenuItem";
+      fileToolStripMenuItem.Size = new Size ( 37, 20 );
+      fileToolStripMenuItem.Text = "&File";
+      // 
+      // openDirectoryToolStripMenuItem
+      // 
+      openDirectoryToolStripMenuItem.Name = "openDirectoryToolStripMenuItem";
+      openDirectoryToolStripMenuItem.ShortcutKeys =   Keys.Control  |  Keys.O ;
+      openDirectoryToolStripMenuItem.Size = new Size ( 206, 22 );
+      openDirectoryToolStripMenuItem.Text = "&Open Directory...";
+      openDirectoryToolStripMenuItem.Click +=  Open_Directory_Tool_Strip_Menu_Item_Click ;
+      // 
+      // toolStripSeparator1
+      // 
+      toolStripSeparator1.Name = "toolStripSeparator1";
+      toolStripSeparator1.Size = new Size ( 203, 6 );
+      // 
+      // exportJsonToolStripMenuItem
+      // 
+      exportJsonToolStripMenuItem.Name = "exportJsonToolStripMenuItem";
+      exportJsonToolStripMenuItem.ShortcutKeys =   Keys.Control  |  Keys.S ;
+      exportJsonToolStripMenuItem.Size = new Size ( 206, 22 );
+      exportJsonToolStripMenuItem.Text = "Export to &JSON...";
+      exportJsonToolStripMenuItem.Click +=  Export_Json_Tool_Strip_Menu_Itm_Click ;
+      // 
+      // exportCsvToolStripMenuItem
+      // 
+      exportCsvToolStripMenuItem.Name = "exportCsvToolStripMenuItem";
+      exportCsvToolStripMenuItem.Size = new Size ( 206, 22 );
+      exportCsvToolStripMenuItem.Text = "Export to &CSV...";
+      exportCsvToolStripMenuItem.Click +=  Export_Csv_Tool_Strip_Menu_Item_Click ;
+      // 
+      // exportHtmlToolStripMenuItem
+      // 
+      exportHtmlToolStripMenuItem.Name = "exportHtmlToolStripMenuItem";
+      exportHtmlToolStripMenuItem.Size = new Size ( 206, 22 );
+      exportHtmlToolStripMenuItem.Text = "Export to &HTML...";
+      exportHtmlToolStripMenuItem.Click +=  Export_Html_Tool_Strip_Menu_Item_Click ;
+      // 
+      // exportSummaryToolStripMenuItem
+      // 
+      exportSummaryToolStripMenuItem.Name = "exportSummaryToolStripMenuItem";
+      exportSummaryToolStripMenuItem.Size = new Size ( 206, 22 );
+      exportSummaryToolStripMenuItem.Text = "Export &Summary...";
+      exportSummaryToolStripMenuItem.Click +=  Export_Summary_Tool_Strip_Menu_Item_Click ;
+      // 
+      // toolStripSeparator7
+      // 
+      toolStripSeparator7.Name = "toolStripSeparator7";
+      toolStripSeparator7.Size = new Size ( 203, 6 );
+      // 
+      // saveScanToolStripMenuItem
+      // 
+      saveScanToolStripMenuItem.Name = "saveScanToolStripMenuItem";
+      saveScanToolStripMenuItem.Size = new Size ( 206, 22 );
+      saveScanToolStripMenuItem.Text = "Save Scan for &Compare...";
+      saveScanToolStripMenuItem.Click +=  Save_Scan_Tool_Strip_Menu_Item_Click ;
+      // 
+      // loadAndCompareToolStripMenuItem
+      // 
+      loadAndCompareToolStripMenuItem.Name = "loadAndCompareToolStripMenuItem";
+      loadAndCompareToolStripMenuItem.Size = new Size ( 206, 22 );
+      loadAndCompareToolStripMenuItem.Text = "&Load and Compare...";
+      loadAndCompareToolStripMenuItem.Click +=  Load_And_Compare_Tool_Strip_Menu_Item_Click ;
+      // 
+      // toolStripSeparator2
+      // 
+      toolStripSeparator2.Name = "toolStripSeparator2";
+      toolStripSeparator2.Size = new Size ( 203, 6 );
+      // 
+      // exitToolStripMenuItem
+      // 
+      exitToolStripMenuItem.Name = "exitToolStripMenuItem";
+      exitToolStripMenuItem.ShortcutKeys =   Keys.Alt  |  Keys.F4 ;
+      exitToolStripMenuItem.Size = new Size ( 206, 22 );
+      exitToolStripMenuItem.Text = "E&xit";
+      exitToolStripMenuItem.Click +=  Exit_Tool_Strip_Menu_Item_Click ;
+      // 
+      // viewToolStripMenuItem
+      // 
+      viewToolStripMenuItem.DropDownItems.AddRange ( new ToolStripItem [ ] { expandAllToolStripMenuItem, collapseAllToolStripMenuItem } );
+      viewToolStripMenuItem.Name = "viewToolStripMenuItem";
+      viewToolStripMenuItem.Size = new Size ( 44, 20 );
+      viewToolStripMenuItem.Text = "&View";
+      // 
+      // expandAllToolStripMenuItem
+      // 
+      expandAllToolStripMenuItem.Name = "expandAllToolStripMenuItem";
+      expandAllToolStripMenuItem.Size = new Size ( 136, 22 );
+      expandAllToolStripMenuItem.Text = "&Expand All";
+      expandAllToolStripMenuItem.Click +=  Expand_All_Tool_Strip_Menu_Item_Click ;
+      // 
+      // collapseAllToolStripMenuItem
+      // 
+      collapseAllToolStripMenuItem.Name = "collapseAllToolStripMenuItem";
+      collapseAllToolStripMenuItem.Size = new Size ( 136, 22 );
+      collapseAllToolStripMenuItem.Text = "&Collapse All";
+      collapseAllToolStripMenuItem.Click +=  Collapse_All_Tool_Strip_Menu_Item_Click ;
+      // 
+      // optionsToolStripMenuItem
+      // 
+      optionsToolStripMenuItem.DropDownItems.AddRange ( new ToolStripItem [ ] { treeViewFontToolStripMenuItem, treeViewForeColorToolStripMenuItem, treeViewBackColorToolStripMenuItem, toolStripSeparator3, gridViewFontToolStripMenuItem, gridViewForeColorToolStripMenuItem, gridViewBackColorToolStripMenuItem, toolStripSeparator4, summaryFontToolStripMenuItem, summaryForeColorToolStripMenuItem, summaryBackColorToolStripMenuItem, toolStripSeparator5, resetToDefaultsToolStripMenuItem, toolStripSeparator6, saveSettingsToolStripMenuItem, autoSaveOnExitToolStripMenuItem } );
+      optionsToolStripMenuItem.Name = "optionsToolStripMenuItem";
+      optionsToolStripMenuItem.Size = new Size ( 61, 20 );
+      optionsToolStripMenuItem.Text = "&Options";
+      // 
+      // treeViewFontToolStripMenuItem
+      // 
+      treeViewFontToolStripMenuItem.Name = "treeViewFontToolStripMenuItem";
+      treeViewFontToolStripMenuItem.Size = new Size ( 233, 22 );
+      treeViewFontToolStripMenuItem.Text = "Tree View &Font...";
+      treeViewFontToolStripMenuItem.Click +=  Tree_View_Font_Tool_Strip_Menu_Item_Click ;
+      // 
+      // treeViewForeColorToolStripMenuItem
+      // 
+      treeViewForeColorToolStripMenuItem.Name = "treeViewForeColorToolStripMenuItem";
+      treeViewForeColorToolStripMenuItem.Size = new Size ( 233, 22 );
+      treeViewForeColorToolStripMenuItem.Text = "Tree View &Text Color...";
+      treeViewForeColorToolStripMenuItem.Click +=  Tree_View_Fore_Color_Tool_Strip_Menu_Item_Click ;
+      // 
+      // treeViewBackColorToolStripMenuItem
+      // 
+      treeViewBackColorToolStripMenuItem.Name = "treeViewBackColorToolStripMenuItem";
+      treeViewBackColorToolStripMenuItem.Size = new Size ( 233, 22 );
+      treeViewBackColorToolStripMenuItem.Text = "Tree View &Background Color...";
+      treeViewBackColorToolStripMenuItem.Click +=  Tree_View_Back_Color_Tool_Strip_Menu_Item_Click ;
+      // 
+      // toolStripSeparator3
+      // 
+      toolStripSeparator3.Name = "toolStripSeparator3";
+      toolStripSeparator3.Size = new Size ( 230, 6 );
+      // 
+      // gridViewFontToolStripMenuItem
+      // 
+      gridViewFontToolStripMenuItem.Name = "gridViewFontToolStripMenuItem";
+      gridViewFontToolStripMenuItem.Size = new Size ( 233, 22 );
+      gridViewFontToolStripMenuItem.Text = "Grid View F&ont...";
+      gridViewFontToolStripMenuItem.Click +=  Grid_View_Font_Tool_Strip_Menu_Item_Click ;
+      // 
+      // gridViewForeColorToolStripMenuItem
+      // 
+      gridViewForeColorToolStripMenuItem.Name = "gridViewForeColorToolStripMenuItem";
+      gridViewForeColorToolStripMenuItem.Size = new Size ( 233, 22 );
+      gridViewForeColorToolStripMenuItem.Text = "Grid View Te&xt Color...";
+      gridViewForeColorToolStripMenuItem.Click +=  Grid_View_Fore_Color_Tool_Strip_Menu_Item_Click ;
+      // 
+      // gridViewBackColorToolStripMenuItem
+      // 
+      gridViewBackColorToolStripMenuItem.Name = "gridViewBackColorToolStripMenuItem";
+      gridViewBackColorToolStripMenuItem.Size = new Size ( 233, 22 );
+      gridViewBackColorToolStripMenuItem.Text = "Grid View Back&ground Color...";
+      gridViewBackColorToolStripMenuItem.Click +=  Grid_View_Back_Color_Tool_Strip_Menu_Item_Click ;
+      // 
+      // toolStripSeparator4
+      // 
+      toolStripSeparator4.Name = "toolStripSeparator4";
+      toolStripSeparator4.Size = new Size ( 230, 6 );
+      // 
+      // summaryFontToolStripMenuItem
+      // 
+      summaryFontToolStripMenuItem.Name = "summaryFontToolStripMenuItem";
+      summaryFontToolStripMenuItem.Size = new Size ( 233, 22 );
+      summaryFontToolStripMenuItem.Text = "Summary Fo&nt...";
+      summaryFontToolStripMenuItem.Click +=  Summary_Font_Tool_Strip_Menu_Item_Click ;
+      // 
+      // summaryForeColorToolStripMenuItem
+      // 
+      summaryForeColorToolStripMenuItem.Name = "summaryForeColorToolStripMenuItem";
+      summaryForeColorToolStripMenuItem.Size = new Size ( 233, 22 );
+      summaryForeColorToolStripMenuItem.Text = "Summary Text Co&lor...";
+      summaryForeColorToolStripMenuItem.Click +=  Summary_ForeColor_Tool_Strip_Menu_Item_Click ;
+      // 
+      // summaryBackColorToolStripMenuItem
+      // 
+      summaryBackColorToolStripMenuItem.Name = "summaryBackColorToolStripMenuItem";
+      summaryBackColorToolStripMenuItem.Size = new Size ( 233, 22 );
+      summaryBackColorToolStripMenuItem.Text = "Summary Bac&kground Color...";
+      summaryBackColorToolStripMenuItem.Click +=  Summary_Back_Color_Tool_Strip_Menu_Item_Click ;
+      // 
+      // toolStripSeparator5
+      // 
+      toolStripSeparator5.Name = "toolStripSeparator5";
+      toolStripSeparator5.Size = new Size ( 230, 6 );
+      // 
+      // resetToDefaultsToolStripMenuItem
+      // 
+      resetToDefaultsToolStripMenuItem.Name = "resetToDefaultsToolStripMenuItem";
+      resetToDefaultsToolStripMenuItem.Size = new Size ( 233, 22 );
+      resetToDefaultsToolStripMenuItem.Text = "&Reset to Defaults";
+      resetToDefaultsToolStripMenuItem.Click +=  Reset_To_Defaults_Tool_Strip_Menu_Item_Click ;
+      // 
+      // toolStripSeparator6
+      // 
+      toolStripSeparator6.Name = "toolStripSeparator6";
+      toolStripSeparator6.Size = new Size ( 230, 6 );
+      // 
+      // saveSettingsToolStripMenuItem
+      // 
+      saveSettingsToolStripMenuItem.Name = "saveSettingsToolStripMenuItem";
+      saveSettingsToolStripMenuItem.Size = new Size ( 233, 22 );
+      saveSettingsToolStripMenuItem.Text = "&Save Settings Now";
+      saveSettingsToolStripMenuItem.Click +=  Save_Settings_Tool_Strip_Menu_Item_Click ;
+      // 
+      // autoSaveOnExitToolStripMenuItem
+      // 
+      autoSaveOnExitToolStripMenuItem.Checked = true;
+      autoSaveOnExitToolStripMenuItem.CheckOnClick = true;
+      autoSaveOnExitToolStripMenuItem.CheckState = CheckState.Checked;
+      autoSaveOnExitToolStripMenuItem.Name = "autoSaveOnExitToolStripMenuItem";
+      autoSaveOnExitToolStripMenuItem.Size = new Size ( 233, 22 );
+      autoSaveOnExitToolStripMenuItem.Text = "&Auto-Save on Exit";
+      autoSaveOnExitToolStripMenuItem.Click +=  Auto_Save_On_Exit_Tool_Strip_Menu_Item_Click ;
+      // 
+      // helpToolStripMenuItem
+      // 
+      helpToolStripMenuItem.DropDownItems.AddRange ( new ToolStripItem [ ] { aboutToolStripMenuItem } );
+      helpToolStripMenuItem.Name = "helpToolStripMenuItem";
+      helpToolStripMenuItem.Size = new Size ( 44, 20 );
+      helpToolStripMenuItem.Text = "&Help";
+      // 
+      // aboutToolStripMenuItem
+      // 
+      aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
+      aboutToolStripMenuItem.Size = new Size ( 107, 22 );
+      aboutToolStripMenuItem.Text = "&About";
+      aboutToolStripMenuItem.Click +=  About_Tool_Strip_Menu_Item_Click ;
+      // 
+      // openFileDialog1
+      // 
+      openFileDialog1.DefaultExt = "json";
+      openFileDialog1.Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*";
+      openFileDialog1.Title = "Load Saved Scan";
+      // 
+      // colorDialog1
+      // 
+      colorDialog1.AnyColor = true;
+      colorDialog1.FullOpen = true;
+      // 
+      // statusStrip1
+      // 
+      statusStrip1.Items.AddRange ( new ToolStripItem [ ] { toolStripStatusLabel1, toolStripProgressBar1, toolStripStatusLabel2 } );
+      statusStrip1.Location = new Point ( 0, 783 );
+      statusStrip1.Name = "statusStrip1";
+      statusStrip1.Padding = new Padding ( 1, 0, 19, 0 );
+      statusStrip1.Size = new Size ( 1400, 25 );
+      statusStrip1.TabIndex = 1;
+      statusStrip1.Text = "statusStrip1";
+      // 
+      // toolStripStatusLabel1
+      // 
+      toolStripStatusLabel1.Font = new Font ( "Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point,  0 );
+      toolStripStatusLabel1.Name = "toolStripStatusLabel1";
+      toolStripStatusLabel1.Size = new Size ( 50, 20 );
+      toolStripStatusLabel1.Text = "Ready";
+      // 
+      // toolStripProgressBar1
+      // 
+      toolStripProgressBar1.Name = "toolStripProgressBar1";
+      toolStripProgressBar1.Size = new Size ( 233, 35 );
+      toolStripProgressBar1.Visible = false;
+      // 
+      // toolStripStatusLabel2
+      // 
+      toolStripStatusLabel2.Font = new Font ( "Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point,  0 );
+      toolStripStatusLabel2.Name = "toolStripStatusLabel2";
+      toolStripStatusLabel2.Size = new Size ( 1330, 20 );
+      toolStripStatusLabel2.Spring = true;
+      toolStripStatusLabel2.TextAlign = ContentAlignment.MiddleRight;
+      // 
+      // splitContainer1
+      // 
+      splitContainer1.Dock = DockStyle.Fill;
+      splitContainer1.Location = new Point ( 0, 24 );
+      splitContainer1.Margin = new Padding ( 4, 3, 4, 3 );
+      splitContainer1.Name = "splitContainer1";
+      // 
+      // splitContainer1.Panel1
+      // 
+      splitContainer1.Panel1.Controls.Add ( panelLeft );
+      // 
+      // splitContainer1.Panel2
+      // 
+      splitContainer1.Panel2.Controls.Add ( panelRight );
+      splitContainer1.Size = new Size ( 1400, 759 );
+      splitContainer1.SplitterDistance = 373;
+      splitContainer1.SplitterWidth = 5;
+      splitContainer1.TabIndex = 2;
+      // 
+      // panelLeft
+      // 
+      panelLeft.AutoScroll = true;
+      panelLeft.Controls.Add ( groupBoxSearch );
+      panelLeft.Controls.Add ( groupBoxKindFilter );
+      panelLeft.Controls.Add ( groupBoxFilters );
+      panelLeft.Controls.Add ( groupBoxDirectory );
+      panelLeft.Dock = DockStyle.Fill;
+      panelLeft.Location = new Point ( 0, 0 );
+      panelLeft.Margin = new Padding ( 4, 3, 4, 3 );
+      panelLeft.Name = "panelLeft";
+      panelLeft.Padding = new Padding ( 6 );
+      panelLeft.Size = new Size ( 373, 759 );
+      panelLeft.TabIndex = 0;
+      // 
+      // groupBoxSearch
+      // 
+      groupBoxSearch.Controls.Add ( Button_ClearSearch );
+      groupBoxSearch.Controls.Add ( Button_Search );
+      groupBoxSearch.Controls.Add ( Check_CaseSensitive );
+      groupBoxSearch.Controls.Add ( txtSearch );
+      groupBoxSearch.Controls.Add ( lblSearch );
+      groupBoxSearch.Dock = DockStyle.Top;
+      groupBoxSearch.Location = new Point ( 6, 612 );
+      groupBoxSearch.Margin = new Padding ( 4, 3, 4, 3 );
+      groupBoxSearch.Name = "groupBoxSearch";
+      groupBoxSearch.Padding = new Padding ( 9 );
+      groupBoxSearch.Size = new Size ( 361, 134 );
+      groupBoxSearch.TabIndex = 3;
+      groupBoxSearch.TabStop = false;
+      groupBoxSearch.Text = "Search";
+      // 
+      // Button_ClearSearch
+      // 
+      Button_ClearSearch.Location = new Point ( 263, 98 );
+      Button_ClearSearch.Margin = new Padding ( 4, 3, 4, 3 );
+      Button_ClearSearch.Name = "Button_ClearSearch";
+      Button_ClearSearch.Size = new Size ( 88, 27 );
+      Button_ClearSearch.TabIndex = 4;
+      Button_ClearSearch.Text = "Clear";
+      Button_ClearSearch.UseVisualStyleBackColor = true;
+      Button_ClearSearch.Click +=  Button_Clear_Search_Click ;
+      // 
+      // Button_Search
+      // 
+      Button_Search.Location = new Point ( 165, 98 );
+      Button_Search.Margin = new Padding ( 4, 3, 4, 3 );
+      Button_Search.Name = "Button_Search";
+      Button_Search.Size = new Size ( 88, 27 );
+      Button_Search.TabIndex = 3;
+      Button_Search.Text = "Search";
+      Button_Search.UseVisualStyleBackColor = true;
+      Button_Search.Click +=  Button_Search_Click ;
+      // 
+      // Check_CaseSensitive
+      // 
+      Check_CaseSensitive.AutoSize = true;
+      Check_CaseSensitive.Location = new Point ( 18, 103 );
+      Check_CaseSensitive.Margin = new Padding ( 4, 3, 4, 3 );
+      Check_CaseSensitive.Name = "Check_CaseSensitive";
+      Check_CaseSensitive.Size = new Size ( 100, 19 );
+      Check_CaseSensitive.TabIndex = 2;
+      Check_CaseSensitive.Text = "Case Sensitive";
+      Check_CaseSensitive.UseVisualStyleBackColor = true;
+      // 
+      // txtSearch
+      // 
+      txtSearch.Anchor =    AnchorStyles.Top  |  AnchorStyles.Left   |  AnchorStyles.Right ;
+      txtSearch.Location = new Point ( 15, 73 );
+      txtSearch.Margin = new Padding ( 4, 3, 4, 3 );
+      txtSearch.Name = "txtSearch";
+      txtSearch.Size = new Size ( 335, 23 );
+      txtSearch.TabIndex = 1;
+      txtSearch.KeyDown +=  Text_Search_Key_Down ;
+      // 
+      // lblSearch
+      // 
+      lblSearch.AutoSize = true;
+      lblSearch.Location = new Point ( 15, 54 );
+      lblSearch.Margin = new Padding ( 4, 0, 4, 0 );
+      lblSearch.Name = "lblSearch";
+      lblSearch.Size = new Size ( 135, 15 );
+      lblSearch.TabIndex = 0;
+      lblSearch.Text = "Search by Name (regex):";
+      // 
+      // groupBoxKindFilter
+      // 
+      groupBoxKindFilter.Controls.Add ( Button_ClearAllKinds );
+      groupBoxKindFilter.Controls.Add ( Button_SelectAllKinds );
+      groupBoxKindFilter.Controls.Add ( panelColorLegend );
+      groupBoxKindFilter.Controls.Add ( clbKindFilter );
+      groupBoxKindFilter.Dock = DockStyle.Top;
+      groupBoxKindFilter.Location = new Point ( 6, 312 );
+      groupBoxKindFilter.Margin = new Padding ( 4, 3, 4, 3 );
+      groupBoxKindFilter.Name = "groupBoxKindFilter";
+      groupBoxKindFilter.Padding = new Padding ( 9 );
+      groupBoxKindFilter.Size = new Size ( 361, 300 );
+      groupBoxKindFilter.TabIndex = 2;
+      groupBoxKindFilter.TabStop = false;
+      groupBoxKindFilter.Text = "Show Entry Types";
+      // 
+      // Button_ClearAllKinds
+      // 
+      Button_ClearAllKinds.Anchor =   AnchorStyles.Bottom  |  AnchorStyles.Left ;
+      Button_ClearAllKinds.Location = new Point ( 107, 263 );
+      Button_ClearAllKinds.Margin = new Padding ( 4, 3, 4, 3 );
+      Button_ClearAllKinds.Name = "Button_ClearAllKinds";
+      Button_ClearAllKinds.Size = new Size ( 88, 27 );
+      Button_ClearAllKinds.TabIndex = 2;
+      Button_ClearAllKinds.Text = "Clear All";
+      Button_ClearAllKinds.UseVisualStyleBackColor = true;
+      Button_ClearAllKinds.Click +=  Button_Clear_All_Kinds_Click ;
+      // 
+      // Button_SelectAllKinds
+      // 
+      Button_SelectAllKinds.Anchor =   AnchorStyles.Bottom  |  AnchorStyles.Left ;
+      Button_SelectAllKinds.Location = new Point ( 13, 263 );
+      Button_SelectAllKinds.Margin = new Padding ( 4, 3, 4, 3 );
+      Button_SelectAllKinds.Name = "Button_SelectAllKinds";
+      Button_SelectAllKinds.Size = new Size ( 88, 27 );
+      Button_SelectAllKinds.TabIndex = 1;
+      Button_SelectAllKinds.Text = "Select All";
+      Button_SelectAllKinds.UseVisualStyleBackColor = true;
+      Button_SelectAllKinds.Click +=  Button_Select_All_Kinds_Click ;
+      // 
+      // panelColorLegend
+      // 
+      panelColorLegend.Anchor =     AnchorStyles.Top  |  AnchorStyles.Bottom   |  AnchorStyles.Left   |  AnchorStyles.Right ;
+      panelColorLegend.BorderStyle = BorderStyle.FixedSingle;
+      panelColorLegend.Location = new Point ( 212, 23 );
+      panelColorLegend.Margin = new Padding ( 4, 3, 4, 3 );
+      panelColorLegend.Name = "panelColorLegend";
+      panelColorLegend.Size = new Size ( 149, 238 );
+      panelColorLegend.TabIndex = 3;
+      // 
+      // clbKindFilter
+      // 
+      clbKindFilter.Anchor =    AnchorStyles.Top  |  AnchorStyles.Bottom   |  AnchorStyles.Left ;
+      clbKindFilter.CheckOnClick = true;
+      clbKindFilter.FormattingEnabled = true;
+      clbKindFilter.Location = new Point ( 13, 23 );
+      clbKindFilter.Margin = new Padding ( 4, 3, 4, 3 );
+      clbKindFilter.Name = "clbKindFilter";
+      clbKindFilter.Size = new Size ( 192, 238 );
+      clbKindFilter.TabIndex = 0;
+      clbKindFilter.ItemCheck +=  Clb_Kind_FilterItem_Check ;
+      // 
+      // groupBoxFilters
+      // 
+      groupBoxFilters.Controls.Add ( Check_Headers );
+      groupBoxFilters.Controls.Add ( Check_Cpp );
+      groupBoxFilters.Controls.Add ( Check_CSharp );
+      groupBoxFilters.Controls.Add ( txtExcludePatterns );
+      groupBoxFilters.Controls.Add ( lblExcludePatterns );
+      groupBoxFilters.Controls.Add ( txtIncludePatterns );
+      groupBoxFilters.Controls.Add ( lblIncludePatterns );
+      groupBoxFilters.Dock = DockStyle.Top;
+      groupBoxFilters.Location = new Point ( 6, 133 );
+      groupBoxFilters.Margin = new Padding ( 4, 3, 4, 3 );
+      groupBoxFilters.Name = "groupBoxFilters";
+      groupBoxFilters.Padding = new Padding ( 9 );
+      groupBoxFilters.Size = new Size ( 361, 179 );
+      groupBoxFilters.TabIndex = 1;
+      groupBoxFilters.TabStop = false;
+      groupBoxFilters.Text = "File Filters";
+      // 
+      // Check_Headers
+      // 
+      Check_Headers.AutoSize = true;
+      Check_Headers.Checked = true;
+      Check_Headers.CheckState = CheckState.Checked;
+      Check_Headers.Location = new Point ( 134, 127 );
+      Check_Headers.Margin = new Padding ( 4, 3, 4, 3 );
+      Check_Headers.Name = "Check_Headers";
+      Check_Headers.Size = new Size ( 119, 19 );
+      Check_Headers.TabIndex = 6;
+      Check_Headers.Text = "Headers (.h/.hpp)";
+      Check_Headers.UseVisualStyleBackColor = true;
+      Check_Headers.CheckedChanged +=  Check_File_Type_Checked_Changed ;
+      // 
+      // Check_Cpp
+      // 
+      Check_Cpp.AutoSize = true;
+      Check_Cpp.Checked = true;
+      Check_Cpp.CheckState = CheckState.Checked;
+      Check_Cpp.Location = new Point ( 15, 148 );
+      Check_Cpp.Margin = new Padding ( 4, 3, 4, 3 );
+      Check_Cpp.Name = "Check_Cpp";
+      Check_Cpp.Size = new Size ( 111, 19 );
+      Check_Cpp.TabIndex = 5;
+      Check_Cpp.Text = "C/C++ (.c/.cpp)";
+      Check_Cpp.UseVisualStyleBackColor = true;
+      Check_Cpp.CheckedChanged +=  Check_File_Type_Checked_Changed ;
+      // 
+      // Check_CSharp
+      // 
+      Check_CSharp.AutoSize = true;
+      Check_CSharp.Checked = true;
+      Check_CSharp.CheckState = CheckState.Checked;
+      Check_CSharp.Location = new Point ( 16, 127 );
+      Check_CSharp.Margin = new Padding ( 4, 3, 4, 3 );
+      Check_CSharp.Name = "Check_CSharp";
+      Check_CSharp.Size = new Size ( 66, 19 );
+      Check_CSharp.TabIndex = 4;
+      Check_CSharp.Text = "C# (.cs)";
+      Check_CSharp.UseVisualStyleBackColor = true;
+      Check_CSharp.CheckedChanged +=  Check_File_Type_Checked_Changed ;
+      // 
+      // txtExcludePatterns
+      // 
+      txtExcludePatterns.Anchor =    AnchorStyles.Top  |  AnchorStyles.Left   |  AnchorStyles.Right ;
+      txtExcludePatterns.Location = new Point ( 13, 90 );
+      txtExcludePatterns.Margin = new Padding ( 4, 3, 4, 3 );
+      txtExcludePatterns.Name = "txtExcludePatterns";
+      txtExcludePatterns.Size = new Size ( 335, 23 );
+      txtExcludePatterns.TabIndex = 3;
+      txtExcludePatterns.Text = "bin, obj, .git, .vs, node_modules, .history";
+      // 
+      // lblExcludePatterns
+      // 
+      lblExcludePatterns.AutoSize = true;
+      lblExcludePatterns.Location = new Point ( 13, 72 );
+      lblExcludePatterns.Margin = new Padding ( 4, 0, 4, 0 );
+      lblExcludePatterns.Name = "lblExcludePatterns";
+      lblExcludePatterns.Size = new Size ( 146, 15 );
+      lblExcludePatterns.TabIndex = 2;
+      lblExcludePatterns.Text = "Exclude Dirs (comma sep):";
+      // 
+      // txtIncludePatterns
+      // 
+      txtIncludePatterns.Anchor =    AnchorStyles.Top  |  AnchorStyles.Left   |  AnchorStyles.Right ;
+      txtIncludePatterns.Location = new Point ( 13, 42 );
+      txtIncludePatterns.Margin = new Padding ( 4, 3, 4, 3 );
+      txtIncludePatterns.Name = "txtIncludePatterns";
+      txtIncludePatterns.Size = new Size ( 335, 23 );
+      txtIncludePatterns.TabIndex = 1;
+      txtIncludePatterns.Text = "*.cs, *.c, *.cpp, *.h, *.hpp";
+      // 
+      // lblIncludePatterns
+      // 
+      lblIncludePatterns.AutoSize = true;
+      lblIncludePatterns.Location = new Point ( 13, 23 );
+      lblIncludePatterns.Margin = new Padding ( 4, 0, 4, 0 );
+      lblIncludePatterns.Name = "lblIncludePatterns";
+      lblIncludePatterns.Size = new Size ( 147, 15 );
+      lblIncludePatterns.TabIndex = 0;
+      lblIncludePatterns.Text = "Include Patterns (comma):";
+      // 
+      // groupBoxDirectory
+      // 
+      groupBoxDirectory.Controls.Add ( Button_Scan );
+      groupBoxDirectory.Controls.Add ( Button_Browse );
+      groupBoxDirectory.Controls.Add ( txtRootDirectory );
+      groupBoxDirectory.Controls.Add ( lblRootDirectory );
+      groupBoxDirectory.Dock = DockStyle.Top;
+      groupBoxDirectory.Location = new Point ( 6, 6 );
+      groupBoxDirectory.Margin = new Padding ( 4, 3, 4, 3 );
+      groupBoxDirectory.Name = "groupBoxDirectory";
+      groupBoxDirectory.Padding = new Padding ( 9 );
+      groupBoxDirectory.Size = new Size ( 361, 127 );
+      groupBoxDirectory.TabIndex = 0;
+      groupBoxDirectory.TabStop = false;
+      groupBoxDirectory.Text = "Source Directory";
+      // 
+      // Button_Scan
+      // 
+      Button_Scan.Anchor =    AnchorStyles.Top  |  AnchorStyles.Left   |  AnchorStyles.Right ;
+      Button_Scan.Font = new Font ( "Microsoft Sans Serif", 8.25F, FontStyle.Bold, GraphicsUnit.Point,  0 );
+      Button_Scan.Location = new Point ( 13, 81 );
+      Button_Scan.Margin = new Padding ( 4, 3, 4, 3 );
+      Button_Scan.Name = "Button_Scan";
+      Button_Scan.Size = new Size ( 335, 35 );
+      Button_Scan.TabIndex = 3;
+      Button_Scan.Text = "Scan Directory";
+      Button_Scan.UseVisualStyleBackColor = true;
+      Button_Scan.Click +=  Button_Scan_Click ;
+      // 
+      // Button_Browse
+      // 
+      Button_Browse.Anchor =   AnchorStyles.Top  |  AnchorStyles.Right ;
+      Button_Browse.Location = new Point ( 311, 44 );
+      Button_Browse.Margin = new Padding ( 4, 3, 4, 3 );
+      Button_Browse.Name = "Button_Browse";
+      Button_Browse.Size = new Size ( 37, 27 );
+      Button_Browse.TabIndex = 2;
+      Button_Browse.Text = "...";
+      Button_Browse.UseVisualStyleBackColor = true;
+      Button_Browse.Click +=  Button_Browse_Click ;
+      // 
+      // txtRootDirectory
+      // 
+      txtRootDirectory.Anchor =    AnchorStyles.Top  |  AnchorStyles.Left   |  AnchorStyles.Right ;
+      txtRootDirectory.Location = new Point ( 13, 46 );
+      txtRootDirectory.Margin = new Padding ( 4, 3, 4, 3 );
+      txtRootDirectory.Name = "txtRootDirectory";
+      txtRootDirectory.Size = new Size ( 290, 23 );
+      txtRootDirectory.TabIndex = 1;
+      // 
+      // lblRootDirectory
+      // 
+      lblRootDirectory.AutoSize = true;
+      lblRootDirectory.Location = new Point ( 13, 28 );
+      lblRootDirectory.Margin = new Padding ( 4, 0, 4, 0 );
+      lblRootDirectory.Name = "lblRootDirectory";
+      lblRootDirectory.Size = new Size ( 86, 15 );
+      lblRootDirectory.TabIndex = 0;
+      lblRootDirectory.Text = "Root Directory:";
+      // 
+      // panelRight
+      // 
+      panelRight.Controls.Add ( tabControl1 );
+      panelRight.Dock = DockStyle.Fill;
+      panelRight.Location = new Point ( 0, 0 );
+      panelRight.Margin = new Padding ( 4, 3, 4, 3 );
+      panelRight.Name = "panelRight";
+      panelRight.Padding = new Padding ( 6 );
+      panelRight.Size = new Size ( 1022, 759 );
+      panelRight.TabIndex = 0;
+      // 
+      // tabControl1
+      // 
+      tabControl1.Controls.Add ( tabPageTree );
+      tabControl1.Controls.Add ( tabPageGrid );
+      tabControl1.Controls.Add ( tabPageSummary );
+      tabControl1.Dock = DockStyle.Fill;
+      tabControl1.Location = new Point ( 6, 6 );
+      tabControl1.Margin = new Padding ( 4, 3, 4, 3 );
+      tabControl1.Name = "tabControl1";
+      tabControl1.SelectedIndex = 0;
+      tabControl1.Size = new Size ( 1010, 747 );
+      tabControl1.TabIndex = 0;
+      // 
+      // tabPageTree
+      // 
+      tabPageTree.Controls.Add ( treeViewResults );
+      tabPageTree.Location = new Point ( 4, 24 );
+      tabPageTree.Margin = new Padding ( 4, 3, 4, 3 );
+      tabPageTree.Name = "tabPageTree";
+      tabPageTree.Padding = new Padding ( 4, 3, 4, 3 );
+      tabPageTree.Size = new Size ( 1002, 719 );
+      tabPageTree.TabIndex = 0;
+      tabPageTree.Text = "Tree View";
+      tabPageTree.UseVisualStyleBackColor = true;
+      // 
+      // treeViewResults
+      // 
+      treeViewResults.ContextMenuStrip = contextMenuTree;
+      treeViewResults.Dock = DockStyle.Fill;
+      treeViewResults.Font = new Font ( "Consolas", 9F, FontStyle.Regular, GraphicsUnit.Point,  0 );
+      treeViewResults.ImageIndex = 0;
+      treeViewResults.ImageList = treeViewImageList;
+      treeViewResults.Location = new Point ( 4, 3 );
+      treeViewResults.Margin = new Padding ( 4, 3, 4, 3 );
+      treeViewResults.Name = "treeViewResults";
+      treeViewResults.SelectedImageIndex = 0;
+      treeViewResults.Size = new Size ( 994, 713 );
+      treeViewResults.TabIndex = 0;
+      treeViewResults.NodeMouseDoubleClick +=  Tree_View_Results_Node_Mouse_Double_Click ;
+      // 
+      // contextMenuTree
+      // 
+      contextMenuTree.Items.AddRange ( new ToolStripItem [ ] { copyNameToolStripMenuItem, copyFullPathToolStripMenuItem, openFileToolStripMenuItem } );
+      contextMenuTree.Name = "contextMenuTree";
+      contextMenuTree.Size = new Size ( 151, 70 );
+      // 
+      // copyNameToolStripMenuItem
+      // 
+      copyNameToolStripMenuItem.Name = "copyNameToolStripMenuItem";
+      copyNameToolStripMenuItem.Size = new Size ( 150, 22 );
+      copyNameToolStripMenuItem.Text = "Copy Name";
+      copyNameToolStripMenuItem.Click +=  Copy_Name_Tool_Strip_Menu_Item_Click ;
+      // 
+      // copyFullPathToolStripMenuItem
+      // 
+      copyFullPathToolStripMenuItem.Name = "copyFullPathToolStripMenuItem";
+      copyFullPathToolStripMenuItem.Size = new Size ( 150, 22 );
+      copyFullPathToolStripMenuItem.Text = "Copy File Path";
+      copyFullPathToolStripMenuItem.Click +=  Copy_Full_Path_Tool_Strip_Menu_Item_Click ;
+      // 
+      // openFileToolStripMenuItem
+      // 
+      openFileToolStripMenuItem.Name = "openFileToolStripMenuItem";
+      openFileToolStripMenuItem.Size = new Size ( 150, 22 );
+      openFileToolStripMenuItem.Text = "Open in Editor";
+      openFileToolStripMenuItem.Click +=  Open_File_Tool_Strip_Menu_Item_Click ;
+      // 
+      // treeViewImageList
+      // 
+      treeViewImageList.ColorDepth = ColorDepth.Depth32Bit;
+      treeViewImageList.ImageSize = new Size ( 16, 16 );
+      treeViewImageList.TransparentColor = Color.Transparent;
+      // 
+      // tabPageGrid
+      // 
+      tabPageGrid.Controls.Add ( Data_Grid_View_Results );
+      tabPageGrid.Location = new Point ( 4, 24 );
+      tabPageGrid.Margin = new Padding ( 4, 3, 4, 3 );
+      tabPageGrid.Name = "tabPageGrid";
+      tabPageGrid.Padding = new Padding ( 4, 3, 4, 3 );
+      tabPageGrid.Size = new Size ( 1002, 719 );
+      tabPageGrid.TabIndex = 1;
+      tabPageGrid.Text = "Grid View";
+      tabPageGrid.UseVisualStyleBackColor = true;
+      // 
+      // Data_Grid_View_Results
+      // 
+      Data_Grid_View_Results.AllowUserToAddRows = false;
+      Data_Grid_View_Results.AllowUserToDeleteRows = false;
+      Data_Grid_View_Results.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+      Data_Grid_View_Results.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+      Data_Grid_View_Results.Dock = DockStyle.Fill;
+      Data_Grid_View_Results.Location = new Point ( 4, 3 );
+      Data_Grid_View_Results.Margin = new Padding ( 4, 3, 4, 3 );
+      Data_Grid_View_Results.Name = "Data_Grid_View_Results";
+      Data_Grid_View_Results.ReadOnly = true;
+      Data_Grid_View_Results.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+      Data_Grid_View_Results.Size = new Size ( 994, 713 );
+      Data_Grid_View_Results.TabIndex = 0;
+      Data_Grid_View_Results.CellDoubleClick +=  Dat_Grid_View_Results_Cell_Double_Click ;
+      // 
+      // tabPageSummary
+      // 
+      tabPageSummary.Controls.Add ( txtSummary );
+      tabPageSummary.Location = new Point ( 4, 24 );
+      tabPageSummary.Margin = new Padding ( 4, 3, 4, 3 );
+      tabPageSummary.Name = "tabPageSummary";
+      tabPageSummary.Padding = new Padding ( 4, 3, 4, 3 );
+      tabPageSummary.Size = new Size ( 1002, 719 );
+      tabPageSummary.TabIndex = 2;
+      tabPageSummary.Text = "Summary";
+      tabPageSummary.UseVisualStyleBackColor = true;
+      // 
+      // txtSummary
+      // 
+      txtSummary.Dock = DockStyle.Fill;
+      txtSummary.Font = new Font ( "Consolas", 10F, FontStyle.Regular, GraphicsUnit.Point,  0 );
+      txtSummary.Location = new Point ( 4, 3 );
+      txtSummary.Margin = new Padding ( 4, 3, 4, 3 );
+      txtSummary.Multiline = true;
+      txtSummary.Name = "txtSummary";
+      txtSummary.ReadOnly = true;
+      txtSummary.ScrollBars = ScrollBars.Both;
+      txtSummary.Size = new Size ( 994, 713 );
+      txtSummary.TabIndex = 0;
+      txtSummary.WordWrap = false;
+      // 
+      // folderBrowserDialog1
+      // 
+      folderBrowserDialog1.Description = "Select the root directory to scan for source files";
+      folderBrowserDialog1.ShowNewFolderButton = false;
+      // 
+      // saveFileDialog1
+      // 
+      saveFileDialog1.DefaultExt = "json";
+      saveFileDialog1.Filter = "JSON files (*.json)|*.json|Text files (*.txt)|*.txt|All files (*.*)|*.*";
+      saveFileDialog1.Title = "Export Data Dictionary";
+      // 
+      // MainForm
+      // 
+      AutoScaleDimensions = new SizeF ( 7F, 15F );
+      AutoScaleMode = AutoScaleMode.Font;
+      ClientSize = new Size ( 1400, 808 );
+      Controls.Add ( splitContainer1 );
+      Controls.Add ( statusStrip1 );
+      Controls.Add ( menuStrip1 );
+      MainMenuStrip = menuStrip1;
+      Margin = new Padding ( 4, 3, 4, 3 );
+      MinimumSize = new Size ( 931, 686 );
+      Name = "MainForm";
+      StartPosition = FormStartPosition.CenterScreen;
+      Text = "Data Dictionary Generator";
+      FormClosing +=  MainForm_FormClosing ;
+      Load +=  MainForm_Load ;
+      menuStrip1.ResumeLayout ( false );
+      menuStrip1.PerformLayout ( );
+      statusStrip1.ResumeLayout ( false );
+      statusStrip1.PerformLayout ( );
+      splitContainer1.Panel1.ResumeLayout ( false );
+      splitContainer1.Panel2.ResumeLayout ( false );
+      ( (System.ComponentModel.ISupportInitialize) splitContainer1 ).EndInit ( );
+      splitContainer1.ResumeLayout ( false );
+      panelLeft.ResumeLayout ( false );
+      groupBoxSearch.ResumeLayout ( false );
+      groupBoxSearch.PerformLayout ( );
+      groupBoxKindFilter.ResumeLayout ( false );
+      groupBoxFilters.ResumeLayout ( false );
+      groupBoxFilters.PerformLayout ( );
+      groupBoxDirectory.ResumeLayout ( false );
+      groupBoxDirectory.PerformLayout ( );
+      panelRight.ResumeLayout ( false );
+      tabControl1.ResumeLayout ( false );
+      tabPageTree.ResumeLayout ( false );
+      contextMenuTree.ResumeLayout ( false );
+      tabPageGrid.ResumeLayout ( false );
+      ( (System.ComponentModel.ISupportInitialize) Data_Grid_View_Results ).EndInit ( );
+      tabPageSummary.ResumeLayout ( false );
+      tabPageSummary.PerformLayout ( );
+      ResumeLayout ( false );
+      PerformLayout ( );
+    }
+
+    #endregion
+
+    // Menu
+    private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem fileToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem openDirectoryToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
@@ -969,6 +979,7 @@ namespace Data_Dictionary_Generator
 
         private System.Windows.Forms.GroupBox groupBoxKindFilter;
         private System.Windows.Forms.CheckedListBox clbKindFilter;
+        private System.Windows.Forms.Panel panelColorLegend;
         private System.Windows.Forms.Button Button_SelectAllKinds;
         private System.Windows.Forms.Button Button_ClearAllKinds;
 
@@ -1019,5 +1030,16 @@ namespace Data_Dictionary_Generator
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator6;
         private System.Windows.Forms.ToolStripMenuItem saveSettingsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem autoSaveOnExitToolStripMenuItem;
+
+        // Export Menu Items
+        private System.Windows.Forms.ToolStripMenuItem exportCsvToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exportHtmlToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator toolStripSeparator7;
+        private System.Windows.Forms.ToolStripMenuItem saveScanToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem loadAndCompareToolStripMenuItem;
+        private System.Windows.Forms.OpenFileDialog openFileDialog1;
+
+        // Tree View ImageList
+        private System.Windows.Forms.ImageList treeViewImageList;
     }
 }

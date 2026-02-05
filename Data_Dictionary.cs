@@ -1,36 +1,63 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using System.Text.Json;
-
-
-
-/*
+﻿/*
  * =============================================================================
- * Data Dictionary Class
+ * DATA DICTIONARY GENERATOR - Data_Dictionary.cs
  * =============================================================================
+ *
+ * DESCRIPTION:
+ * ------------
+ * Core scanning engine and data model for the Data Dictionary Generator.
  * Scans a codebase from a specified root directory and catalogs all data
  * elements including classes, structs, enums, constants, fields, properties,
  * methods, constructors, events, delegates, and typedefs (C/C++).
- * Supports both C# and C/C++ source files.
+ * Supports both C# and C/C++ source files using regex-based parsing.
+ *
+ * =============================================================================
+ * DATA MODEL:
  * =============================================================================
  *
+ * Entry_Kind (enum):
+ *   - Class, Struct, Enum, Enum_Member, Constant, Field, Property,
+ *     Typedef, Define, Interface, Method, Constructor, Event, Delegate
+ *
+ * Source_Language (enum):
+ *   - CSharp, C, Cpp
+ *
+ * Parameter_Info (class):
+ *   - Name, Type, Default_Value, Modifier (ref/out/in/params)
+ *
+ * Data_Dictionary_Entry (class):
+ *   - Name, Kind, Language, Data_Type, Value, Description
+ *   - File_Path, Line_Number, Parent_Type, Access_Modifier
+ *   - Namespace, Modifiers, Attributes, Members, Parameters
+ *   - Computed: Signature, Fully_Qualified_Name
+ *
+ * Data_Dictionary (class):
+ *   - Scanning: Scan_Directory(), Parse_CSharp(), Parse_C_Cpp()
+ *   - Queries: Get_By_Kind(), Get_By_File(), Get_By_Name(), Search()
+ *   - Namespace queries: Get_Namespaces(), Get_By_Namespace(),
+ *     Get_By_Namespace_Pattern(), Get_By_Namespace_And_Kind(),
+ *     Get_Namespace_Summary()
+ *   - Convenience: Get_Classes(), Get_Structs(), Get_Enums(),
+ *     Get_Constants(), Get_Properties(), Get_Fields(), Get_Methods(),
+ *     Get_Constructors(), Get_Events(), Get_Delegates()
+ *   - Export: To_Json(), Save_To_Json(), Generate_Summary()
+ *
+ * =============================================================================
  * USAGE EXAMPLES:
- * ---------------
+ * =============================================================================
  *
  * 1. BASIC SCANNING:
  *
  *    var dictionary = new Data_Dictionary();
  *    dictionary.Scan_Directory(@"C:\MyProject");
  *
- *    // With custom patterns
+ *    // With custom patterns and progress reporting
  *    dictionary.Scan_Directory(
  *        @"C:\MyProject",
  *        include_patterns: new[] { "*.cs" },
- *        exclude_patterns: new[] { "bin", "obj", "Tests" }
+ *        exclude_patterns: new[] { "bin", "obj", "Tests" },
+ *        progress_callback: (current, total) =>
+ *            Console.WriteLine($"Processing {current}/{total}")
  *    );
  *
  * 2. QUERY BY KIND:
@@ -58,17 +85,19 @@ using System.Text.Json;
  *    var entries = dictionary.Get_By_Namespace("MyApp.Models");
  *
  *    // Wildcard pattern matching
- *    var app_entries = dictionary.Get_By_Namespace_Pattern("MyApp.*");
+ *    var app_Entries = dictionary.Get_By_Namespace_Pattern("MyApp.*");
  *
  *    // Filter by namespace AND kind
- *    var model_classes = dictionary.Get_By_Namespace_And_Kind("MyApp.Models", Entry_Kind.Class);
+ *    var model_classes = dictionary.Get_By_Namespace_And_Kind(
+ *        "MyApp.Models", Entry_Kind.Class);
  *
  *    // Get summary of entries per namespace
  *    var summary = dictionary.Get_Namespace_Summary();
  *
  * 4. QUERY BY FILE:
  *
- *    var file_entries = dictionary.Get_By_File(@"C:\MyProject\Models\User.cs");
+ *    var file_Entries = dictionary.Get_By_File(
+ *        @"C:\MyProject\Models\User.cs");
  *
  * 5. SEARCH BY NAME:
  *
@@ -125,7 +154,7 @@ using System.Text.Json;
  *    - Entry_Kind.Enum         : C#/C/C++ enums
  *    - Entry_Kind.Enum_Member  : Individual enum values
  *    - Entry_Kind.Constant     : const values (C#/C/C++)
- *    - Entry_Kind.Field        : Private backing fields
+ *    - Entry_Kind.Field        : Private backing fields / struct members
  *    - Entry_Kind.Property     : C# properties
  *    - Entry_Kind.Method       : C#/C/C++ methods/functions
  *    - Entry_Kind.Constructor  : C# constructors
@@ -135,1238 +164,1344 @@ using System.Text.Json;
  *    - Entry_Kind.Define       : C/C++ #define macros
  *
  * =============================================================================
+ * AUTHOR:      Mike Williams
+ * VERSION:     1.0.0
+ * LICENSE:     MIT
+ * =============================================================================
  */
 
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace Data_Dictionary_Generator
 {
-    /// <summary>
-    /// Represents the type/category of a data dictionary entry.
-    /// </summary>
-    public enum Entry_Kind
+  /// <summary>
+  /// Represents the type/category of a data dictionary entry.
+  /// </summary>
+  public enum Entry_Kind
+  {
+    Class,
+    Struct,
+    Enum,
+    Enum_Member,
+    Constant,
+    Field,
+    Property,
+    Typedef,
+    Define,
+    Interface,
+    Method,
+    Constructor,
+    Event,
+    Delegate
+  }
+
+  /// <summary>
+  /// Represents the source language of a data dictionary entry.
+  /// </summary>
+  public enum Source_Language
+  {
+    CSharp,
+    C,
+    Cpp
+  }
+
+  /// <summary>
+  /// Represents a method/function parameter.
+  /// </summary>
+  public class Parameter_Info
+  {
+    public string Name { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
+    public string Default_Value { get; set; } = string.Empty;
+    public string Modifier { get; set; } = string.Empty;  // ref, out, in, params
+
+    public override string ToString ( )
     {
-        Class,
-        Struct,
-        Enum,
-        Enum_Member,
-        Constant,
-        Field,
-        Property,
-        Typedef,
-        Define,
-        Interface,
-        Method,
-        Constructor,
-        Event,
-        Delegate
+      var Mod = string.IsNullOrEmpty ( Modifier ) ? "" : $"{Modifier} ";
+      var Default = string.IsNullOrEmpty ( Default_Value ) ? "" : $" = {Default_Value}";
+      return $"{Mod}{Type} {Name}{Default}";
+    }
+  }
+
+  /// <summary>
+  /// Represents a single entry in the data dictionary.
+  /// </summary>
+  public class Data_Dictionary_Entry
+  {
+    public string Name { get; set; } = string.Empty;
+    public Entry_Kind Kind
+    {
+      get; set;
+    }
+    public Source_Language Language
+    {
+      get; set;
+    }
+    public string Data_Type { get; set; } = string.Empty;
+    public string Value { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string File_Path { get; set; } = string.Empty;
+    public int Line_Number
+    {
+      get; set;
+    }
+    public string Parent_Type { get; set; } = string.Empty;
+    public string Access_Modifier { get; set; } = string.Empty;
+    public string Namespace { get; set; } = string.Empty;
+    public string Modifiers { get; set; } = string.Empty;  // static, async, virtual, override, etc.
+    public List<string> Attributes { get; set; } = new List<string> ( );
+    public List<Data_Dictionary_Entry> Members { get; set; } = new List<Data_Dictionary_Entry> ( );
+    public List<Parameter_Info> Parameters { get; set; } = new List<Parameter_Info> ( );
+
+
+    /// <summary>
+    /// Gets the method signature (for methods/constructors).
+    /// </summary>
+    public string Signature
+    {
+      get
+      {
+        if ( Kind != Entry_Kind.Method && Kind != Entry_Kind.Constructor && Kind != Entry_Kind.Delegate )
+          return Name ?? string.Empty;
+
+        var Param_Str = Parameters != null
+            ? string.Join ( ", ", Parameters.Where ( P => P != null ).Select ( P => P.ToString ( ) ) )
+            : string.Empty;
+        return $"{Name ?? ""}({Param_Str})";
+      }
     }
 
     /// <summary>
-    /// Represents the source language of a data dictionary entry.
+    /// Gets the fully qualified name including namespace.
     /// </summary>
-    public enum Source_Language
+    public string Fully_Qualified_Name =>
+        string.IsNullOrEmpty ( Namespace )
+            ? ( string.IsNullOrEmpty ( Parent_Type ) ? ( Name ?? "" ) : $"{Parent_Type}.{Name ?? ""}" )
+            : ( string.IsNullOrEmpty ( Parent_Type ) ? $"{Namespace}.{Name ?? ""}" : $"{Namespace}.{Parent_Type}.{Name ?? ""}" );
+
+    public override string ToString ( )
     {
-        CSharp,
-        C,
-        Cpp
+      var Namespace_Prefix = string.IsNullOrEmpty ( Namespace ) ? "" : $"{Namespace}.";
+      var File_Name = string.IsNullOrEmpty ( File_Path ) ? "(unknown)" : Path.GetFileName ( File_Path );
+      return $"{Kind}: {Namespace_Prefix}{Name ?? ""} ({Data_Type ?? ""}) in {File_Name}:{Line_Number}";
+    }
+  }
+
+  /// <summary>
+  /// Data dictionary that scans and catalogs data elements from source code.
+  /// </summary>
+  public class Data_Dictionary
+  {
+
+
+    // Parse classes
+    public static readonly Regex Class_Pattern =
+    new Regex (
+        @"(?<access>public|private|protected|internal)?\s*(?<modifiers>static|abstract|sealed|partial)?\s*class\s+(?<name>\w+)",
+        RegexOptions.Multiline );
+
+    // Parse interfaces
+    public static readonly Regex Interface_Pattern =
+    new Regex (
+        @"(?<access>public|private|protected|internal)?\s*interface\s+(?<name>I\w+)",
+        RegexOptions.Multiline );
+
+
+
+    // Parse constructors
+    public static readonly Regex Constructor_Pattern =
+    new Regex (
+        @"(?<access>public|private|protected|internal)\s+(?<modifiers>(?:static)\s+)?(?<name>\w+)\s*\((?<params>[^)]*)\)\s*(?::\s*(?:base|this)\s*\([^)]*\))?\s*\{",
+        RegexOptions.Multiline );
+
+
+    // Parse #define constants
+    public static readonly Regex Define_Pattern =
+    new Regex (
+        @"#define\s+(?<name>\w+)(?:\s+(?<value>.+))?$",
+        RegexOptions.Multiline );
+
+
+    public static readonly Regex Enumeration_Pattern_2 =
+    new Regex (
+        @"(?:typedef\s+)?enum\s+(?<name>\w+)?\s*\{(?<body>[^}]*)\}\s*(?<alias>\w+)?;",
+        RegexOptions.Singleline );
+
+
+    // Parse delegates
+    public static readonly Regex Delegate_Pattern =
+    new Regex (
+        @"(?<access>public|private|protected|internal)?\s*delegate\s+(?<return>[\w<>\[\],\s\?]+?)\s+(?<name>\w+)\s*\((?<params>[^)]*)\)\s*;",
+        RegexOptions.Multiline );
+
+
+    // Parse enums and their members
+    public static readonly Regex Enumeration_Pattern =
+    new Regex (
+              @"(?<access>public|private|protected|internal)?\s*enum\s+(?<name>\w+)\s*(?::\s*(?<basetype>\w+))?\s*\{(?<body>[^}]*)\}",
+              RegexOptions.Singleline );
+
+
+
+
+    // Block-scoped namespaces: namespace Foo.Bar { ... }
+    public static readonly Regex Block_Pattern =
+    new Regex ( @"namespace\s+([\w.]+)\s*\{", RegexOptions.Multiline );
+    public static readonly Regex Member_Pattern_1 =
+    new Regex ( @"(?<name>\w+)\s*(?:=\s*(?<value>[^,\r\n]+))?" );
+
+
+    // Parse properties
+    public static readonly Regex Property_Pattern =
+    new Regex (
+        @"(?<access>public|private|protected|internal)\s+(?<modifiers>(?:static|virtual|override|abstract)\s+)*(?<type>[\w<>\[\],\s\?]+?)\s+(?<name>[A-Z]\w+)\s*\{",
+        RegexOptions.Multiline );
+
+    // Parse methods
+    public static readonly Regex Methods_Pattern =
+    new Regex (
+        @"(?<access>public|private|protected|internal)\s+(?<modifiers>(?:static|virtual|override|abstract|async|extern|new|sealed|unsafe)\s+)*(?<return>[\w<>\[\],\s\?]+?)\s+(?<name>\w+)\s*\((?<params>[^)]*)\)\s*(?:where\s+[^{;]+)?[{;]",
+        RegexOptions.Multiline );
+
+    // Parse constants
+    public static readonly Regex Constant_Pattern =
+    new Regex (
+              @"(?<access>public|private|protected|internal)?\s*const\s+(?<type>[\w<>\[\],\s]+?)\s+(?<name>\w+)\s*=\s*(?<value>[^;]+);",
+              RegexOptions.Multiline );
+
+
+    // Parse events
+    public static readonly Regex Event_Pattern =
+    new Regex (
+        @"(?<access>public|private|protected|internal)\s+(?<modifiers>(?:static|virtual|override|abstract)\s+)*event\s+(?<type>[\w<>\[\],\s\?]+?)\s+(?<name>\w+)\s*[;{]",
+        RegexOptions.Multiline );
+
+    // Parse static readonly fields (often used as constants)
+    public static readonly Regex Static_Readonly_Pattern =
+    new Regex (
+              @"(?<access>public|private|protected|internal)?\s*static\s+readonly\s+(?<type>[\w<>\[\],\s]+?)\s+(?<name>\w+)\s*=\s*(?<value>[^;]+);",
+              RegexOptions.Multiline );
+
+
+    // Parse fields (private backing fields)
+    public static readonly Regex Field_Pattern =
+    new Regex (
+        @"(?<access>public|private|protected|internal)\s+(?<modifiers>(?:static|readonly)\s+)*(?<type>[\w<>\[\],\s\?]+?)\s+(?<name>_\w+)\s*(?:=\s*(?<value>[^;]+))?;",
+        RegexOptions.Multiline );
+
+    public static readonly Regex Member_Pattern_2 =
+         new Regex ( @"(?<type>[\w\s\*]+?)\s+(?<name>\w+)\s*(?:\[(?<array>\d+)\])?\s*;" );
+
+    // Parse const variables
+    public static readonly Regex Constant_Variable_Pattern =
+    new Regex (
+        @"const\s+(?<type>[\w\s\*]+?)\s+(?<name>\w+)\s*=\s*(?<value>[^;]+);",
+        RegexOptions.Multiline );
+
+
+    public static readonly Regex Function_Pattern =
+        new Regex (
+            @"(?<return>[\w\s\*]+?)\s+(?<name>\w+)\s*\((?<params>[^)]*)\)\s*\{",
+            RegexOptions.Multiline );
+
+    public static readonly Regex Member_Pattern_3 =
+          new Regex ( @"(?<name>\w+)\s*(?:=\s*(?<value>[^,\r\n]+))?" );
+
+
+    // Parse typedefs
+    public static readonly Regex Typedef_Pattern =
+      new Regex (
+          @"typedef\s+(?<type>[\w\s\*]+?)\s+(?<name>\w+)\s*;",
+          RegexOptions.Multiline );
+
+
+
+
+    // Parse structs
+    public static readonly Regex Structure_Pattern_1 =
+    new Regex (
+        @"(?<access>public|private|protected|internal)?\s*(?<modifiers>readonly)?\s*struct\s+(?<name>\w+)",
+        RegexOptions.Multiline );
+
+
+    // Parse structs
+    public static readonly Regex Structure_Pattern =
+    new Regex (
+        @"(?:typedef\s+)?struct\s+(?<name>\w+)?\s*\{(?<body>[^}]*)\}\s*(?<alias>\w+)?;",
+        RegexOptions.Singleline );
+
+
+    private readonly List<Data_Dictionary_Entry> _Entries = new List<Data_Dictionary_Entry> ( );
+    private readonly Dictionary<string, List<Data_Dictionary_Entry>> _Entries_By_File = new Dictionary<string, List<Data_Dictionary_Entry>> ( );
+    private readonly Dictionary<Entry_Kind, List<Data_Dictionary_Entry>> _Entries_By_Kind = new Dictionary<Entry_Kind, List<Data_Dictionary_Entry>> ( );
+    private readonly Dictionary<string, Data_Dictionary_Entry> _Entries_By_Name = new Dictionary<string, Data_Dictionary_Entry> ( );
+    private readonly Dictionary<string, List<Data_Dictionary_Entry>> _Entries_By_Namespace = new Dictionary<string, List<Data_Dictionary_Entry>> ( );
+
+    public string Root_Directory { get; private set; } = string.Empty;
+    public DateTime Scan_Time
+    {
+      get; private set;
+    }
+    public int Total_Files_Scanned
+    {
+      get; private set;
+    }
+
+    public IReadOnlyList<Data_Dictionary_Entry> Entries => _Entries.AsReadOnly ( );
+
+    /// <summary>
+    /// Scans a directory tree for source files and extracts data elements.
+    /// </summary>
+    /// <param name="root_directory">Root directory to scan.</param>
+    /// <param name="include_patterns">Optional file patterns to include (e.g., "*.cs").</param>
+    /// <param name="exclude_patterns">Optional directory patterns to exclude.</param>
+    /// <param name="progress_callback">Optional callback for progress reporting (current file index, total files).</param>
+    public void Scan_Directory ( string Root_Directory,
+                               string [ ]? Include_Patterns = null,
+                               string [ ]? Exclude_Patterns = null,
+                               Action<int, int>? Progress_Callback = null )
+    {
+      Root_Directory = Path.GetFullPath ( Root_Directory );
+      Scan_Time = DateTime.Now;
+      Total_Files_Scanned = 0;
+
+      _Entries.Clear ( );
+      _Entries_By_File.Clear ( );
+      _Entries_By_Kind.Clear ( );
+      _Entries_By_Name.Clear ( );
+      _Entries_By_Namespace.Clear ( );
+
+      Include_Patterns ??= new [ ] { "*.cs", "*.c", "*.cpp", "*.h", "*.hpp" };
+      Exclude_Patterns ??= new [ ] { "bin", "obj", ".git", ".vs", "node_modules" };
+
+      var Files = Get_Source_Files ( Root_Directory, Include_Patterns, Exclude_Patterns ).ToList ( );
+      var Total_Files = Files.Count;
+
+      foreach ( var File_Path in Files )
+      {
+        Total_Files_Scanned++;
+        Progress_Callback?.Invoke ( Total_Files_Scanned, Total_Files );
+        Parse_File ( File_Path );
+      }
+
+      Build_Indexes ( );
     }
 
     /// <summary>
-    /// Represents a method/function parameter.
+    /// Gets source files matching the specified patterns.
     /// </summary>
-    public class Parameter_Info
+    private IEnumerable<string> Get_Source_Files ( string Root_Directory,
+                                                  string [ ] Include_Patterns,
+                                                  string [ ] Exclude_Patterns )
     {
-        public string Name { get; set; } = string.Empty;
-        public string Type { get; set; } = string.Empty;
-        public string Default_Value { get; set; } = string.Empty;
-        public string Modifier { get; set; } = string.Empty;  // ref, out, in, params
+      var Files = new List<string> ( );
 
-        public override string ToString()
+      foreach ( var Pattern in Include_Patterns )
+      {
+        try
         {
-            var mod = string.IsNullOrEmpty(Modifier) ? "" : $"{Modifier} ";
-            var def = string.IsNullOrEmpty(Default_Value) ? "" : $" = {Default_Value}";
-            return $"{mod}{Type} {Name}{def}";
+          var Matched_Files = Directory.GetFiles ( Root_Directory, Pattern, SearchOption.AllDirectories );
+          Files.AddRange ( Matched_Files );
         }
+        catch ( UnauthorizedAccessException )
+        {
+          // Skip directories we can't access
+        }
+      }
+
+      // Filter out excluded directories
+      return Files.Where ( F =>
+      {
+        var Relative_Path = Path.GetRelativePath ( Root_Directory, F );
+        return !Exclude_Patterns.Any ( Ex =>
+                  Relative_Path.Split ( Path.DirectorySeparatorChar )
+                               .Any ( Part => Part.Equals ( Ex, StringComparison.OrdinalIgnoreCase ) ) );
+      } ).Distinct ( );
     }
 
     /// <summary>
-    /// Represents a single entry in the data dictionary.
+    /// Parses a single source file and extracts data elements.
     /// </summary>
-    public class Data_Dictionary_Entry
+    private void Parse_File ( string File_Path )
     {
-        public string Name { get; set; } = string.Empty;
-        public Entry_Kind Kind
-        {
-            get; set;
-        }
-        public Source_Language Language
-        {
-            get; set;
-        }
-        public string Data_Type { get; set; } = string.Empty;
-        public string Value { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string File_Path { get; set; } = string.Empty;
-        public int Line_Number
-        {
-            get; set;
-        }
-        public string Parent_Type { get; set; } = string.Empty;
-        public string Access_Modifier { get; set; } = string.Empty;
-        public string Namespace { get; set; } = string.Empty;
-        public string Modifiers { get; set; } = string.Empty;  // static, async, virtual, override, etc.
-        public List<string> Attributes { get; set; } = new List<string>();
-        public List<Data_Dictionary_Entry> Members { get; set; } = new List<Data_Dictionary_Entry>();
-        public List<Parameter_Info> Parameters { get; set; } = new List<Parameter_Info>();
+      var Extension = Path.GetExtension ( File_Path ).ToLowerInvariant ( );
 
-        /// <summary>
-        /// Gets the method signature (for methods/constructors).
-        /// </summary>
-        public string Signature
-        {
-            get
-            {
-                if (Kind != Entry_Kind.Method && Kind != Entry_Kind.Constructor && Kind != Entry_Kind.Delegate)
-                    return Name ?? string.Empty;
+      var Language = Extension switch
+      {
+        ".cs" => Source_Language.CSharp,
+        ".c" => Source_Language.C,
+        ".h" => Source_Language.C,
+        ".cpp" => Source_Language.Cpp,
+        ".hpp" => Source_Language.Cpp,
+        _ => Source_Language.CSharp
+      };
 
-                var param_str = Parameters != null
-                    ? string.Join(", ", Parameters.Where(p => p != null).Select(p => p.ToString()))
-                    : string.Empty;
-                return $"{Name ?? ""}({param_str})";
-            }
-        }
+      string Content;
+      try
+      {
+        Content = File.ReadAllText ( File_Path );
+      }
+      catch
+      {
+        return;
+      }
 
-        /// <summary>
-        /// Gets the fully qualified name including namespace.
-        /// </summary>
-        public string Fully_Qualified_Name =>
-            string.IsNullOrEmpty(Namespace)
-                ? (string.IsNullOrEmpty(Parent_Type) ? (Name ?? "") : $"{Parent_Type}.{Name ?? ""}")
-                : (string.IsNullOrEmpty(Parent_Type) ? $"{Namespace}.{Name ?? ""}" : $"{Namespace}.{Parent_Type}.{Name ?? ""}");
+      var Lines = Content.Split ( '\n' );
 
-        public override string ToString()
-        {
-            var ns_prefix = string.IsNullOrEmpty(Namespace) ? "" : $"{Namespace}.";
-            var file_name = string.IsNullOrEmpty(File_Path) ? "(unknown)" : Path.GetFileName(File_Path);
-            return $"{Kind}: {ns_prefix}{Name ?? ""} ({Data_Type ?? ""}) in {file_name}:{Line_Number}";
-        }
+      if ( Language == Source_Language.CSharp )
+      {
+        Parse_CSharp ( File_Path, Content, Lines );
+      }
+      else
+      {
+        Parse_C_Cpp ( File_Path, Content, Lines, Language );
+      }
     }
 
     /// <summary>
-    /// Data dictionary that scans and catalogs data elements from source code.
+    /// Parses C# source code for data elements.
     /// </summary>
-    public class Data_Dictionary
+    private void Parse_CSharp ( string File_Path, string Content, string [ ] Lines )
     {
-        private readonly List<Data_Dictionary_Entry> _entries = new List<Data_Dictionary_Entry>();
-        private readonly Dictionary<string, List<Data_Dictionary_Entry>> _entries_by_file = new Dictionary<string, List<Data_Dictionary_Entry>>();
-        private readonly Dictionary<Entry_Kind, List<Data_Dictionary_Entry>> _entries_by_kind = new Dictionary<Entry_Kind, List<Data_Dictionary_Entry>>();
-        private readonly Dictionary<string, Data_Dictionary_Entry> _entries_by_name = new Dictionary<string, Data_Dictionary_Entry>();
-        private readonly Dictionary<string, List<Data_Dictionary_Entry>> _entries_by_namespace = new Dictionary<string, List<Data_Dictionary_Entry>>();
+      // Parse namespaces and build a map of position ranges to namespace names
+      var Namespace_Ranges = Parse_Namespace_Ranges ( Content );
 
-        public string Root_Directory { get; private set; } = string.Empty;
-        public DateTime Scan_Time
+
+
+      foreach ( Match Match in Class_Pattern.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
         {
-            get; private set;
-        }
-        public int Total_Files_Scanned
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Class,
+          Language = Source_Language.CSharp,
+          Data_Type = "class",
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index )
+        };
+        _Entries.Add ( Entry );
+      }
+
+
+      foreach ( Match Match in Structure_Pattern_1.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
         {
-            get; private set;
-        }
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Struct,
+          Language = Source_Language.CSharp,
+          Data_Type = "struct",
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index )
+        };
+        _Entries.Add ( Entry );
+      }
 
-        public IReadOnlyList<Data_Dictionary_Entry> Entries => _entries.AsReadOnly();
 
-        /// <summary>
-        /// Scans a directory tree for source files and extracts data elements.
-        /// </summary>
-        /// <param name="root_directory">Root directory to scan.</param>
-        /// <param name="include_patterns">Optional file patterns to include (e.g., "*.cs").</param>
-        /// <param name="exclude_patterns">Optional directory patterns to exclude.</param>
-        /// <param name="progress_callback">Optional callback for progress reporting (current file index, total files).</param>
-        public void Scan_Directory(string root_directory,
-                                   string[]? include_patterns = null,
-                                   string[]? exclude_patterns = null,
-                                   Action<int, int>? progress_callback = null)
+
+      foreach ( Match Match in Interface_Pattern.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
         {
-            Root_Directory = Path.GetFullPath(root_directory);
-            Scan_Time = DateTime.Now;
-            Total_Files_Scanned = 0;
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Interface,
+          Language = Source_Language.CSharp,
+          Data_Type = "interface",
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index )
+        };
+        _Entries.Add ( Entry );
+      }
 
-            _entries.Clear();
-            _entries_by_file.Clear();
-            _entries_by_kind.Clear();
-            _entries_by_name.Clear();
-            _entries_by_namespace.Clear();
 
-            include_patterns ??= new[] { "*.cs", "*.c", "*.cpp", "*.h", "*.hpp" };
-            exclude_patterns ??= new[] { "bin", "obj", ".git", ".vs", "node_modules" };
+      foreach ( Match Match in Enumeration_Pattern.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Current_Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index );
+        var Enum_Entry = new Data_Dictionary_Entry
+        {
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Enum,
+          Language = Source_Language.CSharp,
+          Data_Type = Match.Groups [ "basetype" ].Success ? Match.Groups [ "basetype" ].Value : "int",
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Namespace = Current_Namespace
+        };
 
-            var files = Get_Source_Files(root_directory, include_patterns, exclude_patterns).ToList();
-            var total_files = files.Count;
+        // Parse enum members
+        var Body = Match.Groups [ "body" ].Value;
 
-            foreach (var file_path in files)
+
+        foreach ( Match Member_Match in Member_Pattern_1.Matches ( Body ) )
+        {
+          if ( !string.IsNullOrWhiteSpace ( Member_Match.Groups [ "name" ].Value ) )
+          {
+            var Member_Entry = new Data_Dictionary_Entry
             {
-                Total_Files_Scanned++;
-                progress_callback?.Invoke(Total_Files_Scanned, total_files);
-                Parse_File(file_path);
-            }
-
-            Build_Indexes();
-        }
-
-        /// <summary>
-        /// Gets source files matching the specified patterns.
-        /// </summary>
-        private IEnumerable<string> Get_Source_Files(string root_directory,
-                                                      string[] include_patterns,
-                                                      string[] exclude_patterns)
-        {
-            var files = new List<string>();
-
-            foreach (var pattern in include_patterns)
-            {
-                try
-                {
-                    var matched_files = Directory.GetFiles(root_directory, pattern, SearchOption.AllDirectories);
-                    files.AddRange(matched_files);
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    // Skip directories we can't access
-                }
-            }
-
-            // Filter out excluded directories
-            return files.Where(f =>
-            {
-                var relative_path = Path.GetRelativePath(root_directory, f);
-                return !exclude_patterns.Any(ex =>
-                    relative_path.Split(Path.DirectorySeparatorChar)
-                                 .Any(part => part.Equals(ex, StringComparison.OrdinalIgnoreCase)));
-            }).Distinct();
-        }
-
-        /// <summary>
-        /// Parses a single source file and extracts data elements.
-        /// </summary>
-        private void Parse_File(string file_path)
-        {
-            var extension = Path.GetExtension(file_path).ToLowerInvariant();
-            var language = extension switch
-            {
-                ".cs" => Source_Language.CSharp,
-                ".c" => Source_Language.C,
-                ".h" => Source_Language.C,
-                ".cpp" => Source_Language.Cpp,
-                ".hpp" => Source_Language.Cpp,
-                _ => Source_Language.CSharp
+              Name = Member_Match.Groups [ "name" ].Value,
+              Kind = Entry_Kind.Enum_Member,
+              Language = Source_Language.CSharp,
+              Data_Type = Enum_Entry.Name,
+              Value = Member_Match.Groups [ "value" ].Success ? Member_Match.Groups [ "value" ].Value.Trim ( ) : "",
+              File_Path = File_Path,
+              Parent_Type = Enum_Entry.Name,
+              Namespace = Current_Namespace
             };
-
-            string content;
-            try
-            {
-                content = File.ReadAllText(file_path);
-            }
-            catch
-            {
-                return;
-            }
-
-            var lines = content.Split('\n');
-
-            if (language == Source_Language.CSharp)
-            {
-                Parse_CSharp(file_path, content, lines);
-            }
-            else
-            {
-                Parse_C_Cpp(file_path, content, lines, language);
-            }
+            Enum_Entry.Members.Add ( Member_Entry );
+            _Entries.Add ( Member_Entry );
+          }
         }
 
-        /// <summary>
-        /// Parses C# source code for data elements.
-        /// </summary>
-        private void Parse_CSharp(string file_path, string content, string[] lines)
+        _Entries.Add ( Enum_Entry );
+      }
+
+
+
+      foreach ( Match Match in Constant_Pattern.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
         {
-            // Parse namespaces and build a map of position ranges to namespace names
-            var namespace_ranges = Parse_Namespace_Ranges(content);
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Constant,
+          Language = Source_Language.CSharp,
+          Data_Type = Match.Groups [ "type" ].Value.Trim ( ),
+          Value = Match.Groups [ "value" ].Value.Trim ( ),
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index )
+        };
+        _Entries.Add ( Entry );
+      }
 
-            // Parse classes
-            var class_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)?\s*(?<modifiers>static|abstract|sealed|partial)?\s*class\s+(?<name>\w+)",
-                RegexOptions.Multiline);
 
-            foreach (Match match in class_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Class,
-                    Language = Source_Language.CSharp,
-                    Data_Type = "class",
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index)
-                };
-                _entries.Add(entry);
-            }
 
-            // Parse structs
-            var struct_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)?\s*(?<modifiers>readonly)?\s*struct\s+(?<name>\w+)",
-                RegexOptions.Multiline);
+      foreach ( Match Match in Static_Readonly_Pattern.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
+        {
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Constant,
+          Language = Source_Language.CSharp,
+          Data_Type = Match.Groups [ "type" ].Value.Trim ( ),
+          Value = Match.Groups [ "value" ].Value.Trim ( ),
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Description = "static readonly",
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index )
+        };
+        _Entries.Add ( Entry );
+      }
 
-            foreach (Match match in struct_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Struct,
-                    Language = Source_Language.CSharp,
-                    Data_Type = "struct",
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index)
-                };
-                _entries.Add(entry);
-            }
 
-            // Parse interfaces
-            var interface_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)?\s*interface\s+(?<name>I\w+)",
-                RegexOptions.Multiline);
+      foreach ( Match Match in Field_Pattern.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
+        {
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Field,
+          Language = Source_Language.CSharp,
+          Data_Type = Match.Groups [ "type" ].Value.Trim ( ),
+          Value = Match.Groups [ "value" ].Success ? Match.Groups [ "value" ].Value.Trim ( ) : "",
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index )
+        };
+        _Entries.Add ( Entry );
+      }
 
-            foreach (Match match in interface_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Interface,
-                    Language = Source_Language.CSharp,
-                    Data_Type = "interface",
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index)
-                };
-                _entries.Add(entry);
-            }
 
-            // Parse enums and their members
-            var enum_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)?\s*enum\s+(?<name>\w+)\s*(?::\s*(?<basetype>\w+))?\s*\{(?<body>[^}]*)\}",
-                RegexOptions.Singleline);
 
-            foreach (Match match in enum_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var current_namespace = Get_Namespace_At_Position(namespace_ranges, match.Index);
-                var enum_entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Enum,
-                    Language = Source_Language.CSharp,
-                    Data_Type = match.Groups["basetype"].Success ? match.Groups["basetype"].Value : "int",
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Namespace = current_namespace
-                };
+      foreach ( Match Match in Property_Pattern.Matches ( Content ) )
+      {
+        // Skip if it looks like a method (has parentheses before the brace)
+        var Before_Match = Content.Substring ( Math.Max ( 0, Match.Index - 50 ), Math.Min ( 50, Match.Index ) );
 
-                // Parse enum members
-                var body = match.Groups["body"].Value;
-                var member_pattern = new Regex(@"(?<name>\w+)\s*(?:=\s*(?<value>[^,\r\n]+))?");
-                foreach (Match member_match in member_pattern.Matches(body))
-                {
-                    if (!string.IsNullOrWhiteSpace(member_match.Groups["name"].Value))
-                    {
-                        var member_entry = new Data_Dictionary_Entry
-                        {
-                            Name = member_match.Groups["name"].Value,
-                            Kind = Entry_Kind.Enum_Member,
-                            Language = Source_Language.CSharp,
-                            Data_Type = enum_entry.Name,
-                            Value = member_match.Groups["value"].Success ? member_match.Groups["value"].Value.Trim() : "",
-                            File_Path = file_path,
-                            Parent_Type = enum_entry.Name,
-                            Namespace = current_namespace
-                        };
-                        enum_entry.Members.Add(member_entry);
-                        _entries.Add(member_entry);
-                    }
-                }
+        if ( Before_Match.Contains ( "(" ) )
+          continue;
 
-                _entries.Add(enum_entry);
-            }
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
+        {
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Property,
+          Language = Source_Language.CSharp,
+          Data_Type = Match.Groups [ "type" ].Value.Trim ( ),
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index )
+        };
+        _Entries.Add ( Entry );
+      }
 
-            // Parse constants
-            var const_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)?\s*const\s+(?<type>[\w<>\[\],\s]+?)\s+(?<name>\w+)\s*=\s*(?<value>[^;]+);",
-                RegexOptions.Multiline);
 
-            foreach (Match match in const_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Constant,
-                    Language = Source_Language.CSharp,
-                    Data_Type = match.Groups["type"].Value.Trim(),
-                    Value = match.Groups["value"].Value.Trim(),
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index)
-                };
-                _entries.Add(entry);
-            }
 
-            // Parse static readonly fields (often used as constants)
-            var static_readonly_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)?\s*static\s+readonly\s+(?<type>[\w<>\[\],\s]+?)\s+(?<name>\w+)\s*=\s*(?<value>[^;]+);",
-                RegexOptions.Multiline);
+      foreach ( Match Match in Methods_Pattern.Matches ( Content ) )
+      {
+        var Method_Name = Match.Groups [ "name" ].Value;
+        var Return_Type = Match.Groups [ "return" ].Value.Trim ( );
 
-            foreach (Match match in static_readonly_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Constant,
-                    Language = Source_Language.CSharp,
-                    Data_Type = match.Groups["type"].Value.Trim(),
-                    Value = match.Groups["value"].Value.Trim(),
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Description = "static readonly",
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index)
-                };
-                _entries.Add(entry);
-            }
+        // Skip if it's a property getter/setter, constructor, or known keywords
+        if ( Method_Name == "get" || Method_Name == "set" || Method_Name == "add" || Method_Name == "remove" )
+          continue;
+        if ( Return_Type == "class" || Return_Type == "struct" || Return_Type == "interface" || Return_Type == "enum" )
+          continue;
+        if ( Return_Type == "namespace" || Return_Type == "using" )
+          continue;
+        // Skip if return type has no alphanumeric characters (likely captured from comments)
+        if ( !Return_Type.Any ( Ch => char.IsLetterOrDigit ( Ch ) ) )
+          continue;
 
-            // Parse fields (private backing fields)
-            var field_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)\s+(?<modifiers>(?:static|readonly)\s+)*(?<type>[\w<>\[\],\s\?]+?)\s+(?<name>_\w+)\s*(?:=\s*(?<value>[^;]+))?;",
-                RegexOptions.Multiline);
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
+        {
+          Name = Method_Name,
+          Kind = Entry_Kind.Method,
+          Language = Source_Language.CSharp,
+          Data_Type = Return_Type,
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Modifiers = Match.Groups [ "modifiers" ].Value.Trim ( ),
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index ),
+          Parameters = Parse_Parameters ( Match.Groups [ "params" ].Value )
+        };
+        _Entries.Add ( Entry );
+      }
 
-            foreach (Match match in field_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Field,
-                    Language = Source_Language.CSharp,
-                    Data_Type = match.Groups["type"].Value.Trim(),
-                    Value = match.Groups["value"].Success ? match.Groups["value"].Value.Trim() : "",
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index)
-                };
-                _entries.Add(entry);
-            }
 
-            // Parse properties
-            var property_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)\s+(?<modifiers>(?:static|virtual|override|abstract)\s+)*(?<type>[\w<>\[\],\s\?]+?)\s+(?<name>[A-Z]\w+)\s*\{",
-                RegexOptions.Multiline);
 
-            foreach (Match match in property_pattern.Matches(content))
-            {
-                // Skip if it looks like a method (has parentheses before the brace)
-                var before_match = content.Substring(Math.Max(0, match.Index - 50), Math.Min(50, match.Index));
-                if (before_match.Contains("("))
-                    continue;
+      foreach ( Match Match in Constructor_Pattern.Matches ( Content ) )
+      {
+        var Ctor_Name = Match.Groups [ "name" ].Value;
 
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Property,
-                    Language = Source_Language.CSharp,
-                    Data_Type = match.Groups["type"].Value.Trim(),
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index)
-                };
-                _entries.Add(entry);
-            }
+        // Verify it's a constructor by checking if the name matches a class name in this file
+        // For simplicity, we'll check if the name starts with uppercase and there's no return type
 
-            // Parse methods
-            var method_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)\s+(?<modifiers>(?:static|virtual|override|abstract|async|extern|new|sealed|unsafe)\s+)*(?<return>[\w<>\[\],\s\?]+?)\s+(?<name>\w+)\s*\((?<params>[^)]*)\)\s*(?:where\s+[^{;]+)?[{;]",
-                RegexOptions.Multiline);
+        var Before_Match = Content.Substring ( Math.Max ( 0, Match.Index - 100 ), Math.Min ( 100, Match.Index ) );
 
-            foreach (Match match in method_pattern.Matches(content))
-            {
-                var method_name = match.Groups["name"].Value;
-                var return_type = match.Groups["return"].Value.Trim();
 
-                // Skip if it's a property getter/setter, constructor, or known keywords
-                if (method_name == "get" || method_name == "set" || method_name == "add" || method_name == "remove")
-                    continue;
-                if (return_type == "class" || return_type == "struct" || return_type == "interface" || return_type == "enum")
-                    continue;
-                if (return_type == "namespace" || return_type == "using")
-                    continue;
-
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = method_name,
-                    Kind = Entry_Kind.Method,
-                    Language = Source_Language.CSharp,
-                    Data_Type = return_type,
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Modifiers = match.Groups["modifiers"].Value.Trim(),
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index),
-                    Parameters = Parse_Parameters(match.Groups["params"].Value)
-                };
-                _entries.Add(entry);
-            }
-
-            // Parse constructors
-            var constructor_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)\s+(?<modifiers>(?:static)\s+)?(?<name>\w+)\s*\((?<params>[^)]*)\)\s*(?::\s*(?:base|this)\s*\([^)]*\))?\s*\{",
-                RegexOptions.Multiline);
-
-            foreach (Match match in constructor_pattern.Matches(content))
-            {
-                var ctor_name = match.Groups["name"].Value;
-
-                // Verify it's a constructor by checking if the name matches a class name in this file
-                // For simplicity, we'll check if the name starts with uppercase and there's no return type
-                var before_match = content.Substring(Math.Max(0, match.Index - 100), Math.Min(100, match.Index));
-
-                // Skip if this looks like a method (has a return type before access modifier pattern)
-                if (Regex.IsMatch(before_match, @"\w+\s*$"))
-                {
-                    // Check if it's actually a class definition
-                    if (!before_match.Contains("class " + ctor_name) && !before_match.Contains("class\n"))
-                    {
-                        // Might be a method, but let's include it as constructor if name matches common patterns
-                    }
-                }
-
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = ctor_name,
-                    Kind = Entry_Kind.Constructor,
-                    Language = Source_Language.CSharp,
-                    Data_Type = ctor_name,
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Modifiers = match.Groups["modifiers"].Value.Trim(),
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index),
-                    Parameters = Parse_Parameters(match.Groups["params"].Value)
-                };
-                _entries.Add(entry);
-            }
-
-            // Parse events
-            var event_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)\s+(?<modifiers>(?:static|virtual|override|abstract)\s+)*event\s+(?<type>[\w<>\[\],\s\?]+?)\s+(?<name>\w+)\s*[;{]",
-                RegexOptions.Multiline);
-
-            foreach (Match match in event_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Event,
-                    Language = Source_Language.CSharp,
-                    Data_Type = match.Groups["type"].Value.Trim(),
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index)
-                };
-                _entries.Add(entry);
-            }
-
-            // Parse delegates
-            var delegate_pattern = new Regex(
-                @"(?<access>public|private|protected|internal)?\s*delegate\s+(?<return>[\w<>\[\],\s\?]+?)\s+(?<name>\w+)\s*\((?<params>[^)]*)\)\s*;",
-                RegexOptions.Multiline);
-
-            foreach (Match match in delegate_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Delegate,
-                    Language = Source_Language.CSharp,
-                    Data_Type = match.Groups["return"].Value.Trim(),
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Access_Modifier = match.Groups["access"].Value,
-                    Namespace = Get_Namespace_At_Position(namespace_ranges, match.Index),
-                    Parameters = Parse_Parameters(match.Groups["params"].Value)
-                };
-                _entries.Add(entry);
-            }
+        // Skip if this looks like a method (has a return type before access modifier pattern)
+        if ( Regex.IsMatch ( Before_Match, @"\w+\s*$" ) )
+        {
+          // Check if it's actually a class definition
+          if ( !Before_Match.Contains ( "class " + Ctor_Name ) && !Before_Match.Contains ( "class\n" ) )
+          {
+            // Might be a method, but let's include it as constructor if name matches common patterns
+          }
         }
 
-        /// <summary>
-        /// Parses a parameter list string into Parameter_Info objects.
-        /// </summary>
-        private List<Parameter_Info> Parse_Parameters(string param_string)
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
         {
-            var parameters = new List<Parameter_Info>();
-            if (string.IsNullOrWhiteSpace(param_string))
-                return parameters;
+          Name = Ctor_Name,
+          Kind = Entry_Kind.Constructor,
+          Language = Source_Language.CSharp,
+          Data_Type = Ctor_Name,
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Modifiers = Match.Groups [ "modifiers" ].Value.Trim ( ),
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index ),
+          Parameters = Parse_Parameters ( Match.Groups [ "params" ].Value )
+        };
+        _Entries.Add ( Entry );
+      }
 
-            // Split by comma, but be careful of generic types like Dictionary<string, int>
-            var param_parts = new List<string>();
-            int depth = 0;
-            int start = 0;
-            for (int i = 0; i < param_string.Length; i++)
+
+
+      foreach ( Match Match in Event_Pattern.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
+        {
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Event,
+          Language = Source_Language.CSharp,
+          Data_Type = Match.Groups [ "type" ].Value.Trim ( ),
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index )
+        };
+        _Entries.Add ( Entry );
+      }
+
+
+
+      foreach ( Match Match in Delegate_Pattern.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
+        {
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Delegate,
+          Language = Source_Language.CSharp,
+          Data_Type = Match.Groups [ "return" ].Value.Trim ( ),
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Access_Modifier = Match.Groups [ "access" ].Value,
+          Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index ),
+          Parameters = Parse_Parameters ( Match.Groups [ "params" ].Value )
+        };
+        _Entries.Add ( Entry );
+      }
+    }
+
+    /// <summary>
+    /// Parses a parameter list string into Parameter_Info objects.
+    /// </summary>
+    private List<Parameter_Info> Parse_Parameters ( string Param_String )
+    {
+      var Parameters = new List<Parameter_Info> ( );
+      if ( string.IsNullOrWhiteSpace ( Param_String ) )
+        return Parameters;
+
+      // Split by comma, but be careful of generic types like Dictionary<string, int>
+      var Param_Parts = new List<string> ( );
+      int Depth = 0;
+      int Start = 0;
+      for ( int Count = 0; Count < Param_String.Length; Count++ )
+      {
+        char Chr = Param_String [ Count ];
+        if ( Chr == '<' || Chr == '(' || Chr == '[' )
+          Depth++;
+        else if ( Chr == '>' || Chr == ')' || Chr == ']' )
+          Depth--;
+        else if ( Chr == ',' && Depth == 0 )
+        {
+          Param_Parts.Add ( Param_String.Substring ( Start, Count - Start ).Trim ( ) );
+          Start = Count + 1;
+        }
+      }
+      if ( Start < Param_String.Length )
+        Param_Parts.Add ( Param_String.Substring ( Start ).Trim ( ) );
+      foreach ( var Part in Param_Parts )
+      {
+        if ( string.IsNullOrWhiteSpace ( Part ) )
+          continue;
+
+        var Param = new Parameter_Info ( );
+
+        // Check for parameter modifiers
+        var Param_Text = Part;
+
+        foreach ( var Mod in new [ ] { "ref ", "out ", "in ", "params " } )
+        {
+          if ( Param_Text.StartsWith ( Mod ) )
+          {
+            Param.Modifier = Mod.Trim ( );
+            Param_Text = Param_Text.Substring ( Mod.Length );
+            break;
+          }
+        }
+
+        // Check for default value
+        var Equals_Pos = Param_Text.IndexOf ( '=' );
+        if ( Equals_Pos > 0 )
+        {
+          Param.Default_Value = Param_Text.Substring ( Equals_Pos + 1 ).Trim ( );
+          Param_Text = Param_Text.Substring ( 0, Equals_Pos ).Trim ( );
+        }
+
+        // Split type and name (last word is name, rest is type)
+        var Last_Space = Param_Text.LastIndexOf ( ' ' );
+        if ( Last_Space > 0 )
+        {
+          Param.Type = Param_Text.Substring ( 0, Last_Space ).Trim ( );
+          Param.Name = Param_Text.Substring ( Last_Space + 1 ).Trim ( );
+        }
+        else
+        {
+          Param.Type = Param_Text;
+          Param.Name = "";
+        }
+
+        Parameters.Add ( Param );
+      }
+
+      return Parameters;
+    }
+
+    /// <summary>
+    /// Parses C/C++ source code for data elements.
+    /// </summary>
+    private void Parse_C_Cpp ( string File_Path, string Content, string [ ] Lines, Source_Language Language )
+    {
+
+
+      foreach ( Match Match in Define_Pattern.Matches ( Content ) )
+      {
+        // Skip macro functions
+        var Name = Match.Groups [ "name" ].Value;
+        if ( Content.Substring ( Match.Index ).StartsWith ( $"#define {Name}(" ) )
+          continue;
+
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
+        {
+          Name = Name,
+          Kind = Entry_Kind.Define,
+          Language = Language,
+          Data_Type = "macro",
+          Value = Match.Groups [ "value" ].Success ? Match.Groups [ "value" ].Value.Trim ( ) : "",
+          File_Path = File_Path,
+          Line_Number = Line_Number
+        };
+        _Entries.Add ( Entry );
+      }
+
+
+
+      foreach ( Match Match in Typedef_Pattern.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
+        {
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Typedef,
+          Language = Language,
+          Data_Type = Match.Groups [ "type" ].Value.Trim ( ),
+          File_Path = File_Path,
+          Line_Number = Line_Number
+        };
+        _Entries.Add ( Entry );
+      }
+
+
+      foreach ( Match Match in Structure_Pattern.Matches ( Content ) )
+      {
+        var Name = Match.Groups [ "name" ].Success && !string.IsNullOrWhiteSpace ( Match.Groups [ "name" ].Value )
+            ? Match.Groups [ "name" ].Value
+            : Match.Groups [ "alias" ].Value;
+
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
+        {
+          Name = Name,
+          Kind = Entry_Kind.Struct,
+          Language = Language,
+          Data_Type = "struct",
+          File_Path = File_Path,
+          Line_Number = Line_Number
+        };
+
+        // Parse struct members
+        var Body = Match.Groups [ "body" ].Value;
+
+
+
+        foreach ( Match Member_Match in Member_Pattern_2.Matches ( Body ) )
+        {
+          var Member_Entry = new Data_Dictionary_Entry
+          {
+            Name = Member_Match.Groups [ "name" ].Value,
+            Kind = Entry_Kind.Field,
+            Language = Language,
+            Data_Type = Member_Match.Groups [ "type" ].Value.Trim ( ) +
+                         ( Member_Match.Groups [ "array" ].Success ? $"[{Member_Match.Groups [ "array" ].Value}]" : "" ),
+            File_Path = File_Path,
+            Parent_Type = Name
+          };
+          Entry.Members.Add ( Member_Entry );
+          _Entries.Add ( Member_Entry );
+        }
+
+        _Entries.Add ( Entry );
+      }
+
+
+
+
+      foreach ( Match Match in Enumeration_Pattern_2.Matches ( Content ) )
+      {
+        var Name = Match.Groups [ "name" ].Success && !string.IsNullOrWhiteSpace ( Match.Groups [ "name" ].Value )
+            ? Match.Groups [ "name" ].Value
+            : Match.Groups [ "alias" ].Value;
+
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+
+        var Enum_Entry = new Data_Dictionary_Entry
+        {
+          Name = Name,
+          Kind = Entry_Kind.Enum,
+          Language = Language,
+          Data_Type = "enum",
+          File_Path = File_Path,
+          Line_Number = Line_Number
+        };
+
+        // Parse enum members
+        var Body = Match.Groups [ "body" ].Value;
+
+
+
+
+        foreach ( Match Member_Match in Member_Pattern_3.Matches ( Body ) )
+        {
+          if ( !string.IsNullOrWhiteSpace ( Member_Match.Groups [ "name" ].Value ) )
+          {
+            var Member_Entry = new Data_Dictionary_Entry
             {
-                char c = param_string[i];
-                if (c == '<' || c == '(' || c == '[')
-                    depth++;
-                else if (c == '>' || c == ')' || c == ']')
-                    depth--;
-                else if (c == ',' && depth == 0)
-                {
-                    param_parts.Add(param_string.Substring(start, i - start).Trim());
-                    start = i + 1;
-                }
-            }
-            if (start < param_string.Length)
-                param_parts.Add(param_string.Substring(start).Trim());
-
-            foreach (var part in param_parts)
-            {
-                if (string.IsNullOrWhiteSpace(part))
-                    continue;
-
-                var param = new Parameter_Info();
-
-                // Check for parameter modifiers
-                var param_text = part;
-                foreach (var mod in new[] { "ref ", "out ", "in ", "params " })
-                {
-                    if (param_text.StartsWith(mod))
-                    {
-                        param.Modifier = mod.Trim();
-                        param_text = param_text.Substring(mod.Length);
-                        break;
-                    }
-                }
-
-                // Check for default value
-                var equals_pos = param_text.IndexOf('=');
-                if (equals_pos > 0)
-                {
-                    param.Default_Value = param_text.Substring(equals_pos + 1).Trim();
-                    param_text = param_text.Substring(0, equals_pos).Trim();
-                }
-
-                // Split type and name (last word is name, rest is type)
-                var last_space = param_text.LastIndexOf(' ');
-                if (last_space > 0)
-                {
-                    param.Type = param_text.Substring(0, last_space).Trim();
-                    param.Name = param_text.Substring(last_space + 1).Trim();
-                }
-                else
-                {
-                    param.Type = param_text;
-                    param.Name = "";
-                }
-
-                parameters.Add(param);
-            }
-
-            return parameters;
-        }
-
-        /// <summary>
-        /// Parses C/C++ source code for data elements.
-        /// </summary>
-        private void Parse_C_Cpp(string file_path, string content, string[] lines, Source_Language language)
-        {
-            // Parse #define constants
-            var define_pattern = new Regex(
-                @"#define\s+(?<name>\w+)(?:\s+(?<value>.+))?$",
-                RegexOptions.Multiline);
-
-            foreach (Match match in define_pattern.Matches(content))
-            {
-                // Skip macro functions
-                var name = match.Groups["name"].Value;
-                if (content.Substring(match.Index).StartsWith($"#define {name}("))
-                    continue;
-
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = name,
-                    Kind = Entry_Kind.Define,
-                    Language = language,
-                    Data_Type = "macro",
-                    Value = match.Groups["value"].Success ? match.Groups["value"].Value.Trim() : "",
-                    File_Path = file_path,
-                    Line_Number = line_number
-                };
-                _entries.Add(entry);
-            }
-
-            // Parse typedefs
-            var typedef_pattern = new Regex(
-                @"typedef\s+(?<type>[\w\s\*]+?)\s+(?<name>\w+)\s*;",
-                RegexOptions.Multiline);
-
-            foreach (Match match in typedef_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Typedef,
-                    Language = language,
-                    Data_Type = match.Groups["type"].Value.Trim(),
-                    File_Path = file_path,
-                    Line_Number = line_number
-                };
-                _entries.Add(entry);
-            }
-
-            // Parse structs
-            var struct_pattern = new Regex(
-                @"(?:typedef\s+)?struct\s+(?<name>\w+)?\s*\{(?<body>[^}]*)\}\s*(?<alias>\w+)?;",
-                RegexOptions.Singleline);
-
-            foreach (Match match in struct_pattern.Matches(content))
-            {
-                var name = match.Groups["name"].Success && !string.IsNullOrWhiteSpace(match.Groups["name"].Value)
-                    ? match.Groups["name"].Value
-                    : match.Groups["alias"].Value;
-
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = name,
-                    Kind = Entry_Kind.Struct,
-                    Language = language,
-                    Data_Type = "struct",
-                    File_Path = file_path,
-                    Line_Number = line_number
-                };
-
-                // Parse struct members
-                var body = match.Groups["body"].Value;
-                var member_pattern = new Regex(@"(?<type>[\w\s\*]+?)\s+(?<name>\w+)\s*(?:\[(?<array>\d+)\])?\s*;");
-                foreach (Match member_match in member_pattern.Matches(body))
-                {
-                    var member_entry = new Data_Dictionary_Entry
-                    {
-                        Name = member_match.Groups["name"].Value,
-                        Kind = Entry_Kind.Field,
-                        Language = language,
-                        Data_Type = member_match.Groups["type"].Value.Trim() +
-                                   (member_match.Groups["array"].Success ? $"[{member_match.Groups["array"].Value}]" : ""),
-                        File_Path = file_path,
-                        Parent_Type = name
-                    };
-                    entry.Members.Add(member_entry);
-                    _entries.Add(member_entry);
-                }
-
-                _entries.Add(entry);
-            }
-
-            // Parse enums
-            var enum_pattern = new Regex(
-                @"(?:typedef\s+)?enum\s+(?<name>\w+)?\s*\{(?<body>[^}]*)\}\s*(?<alias>\w+)?;",
-                RegexOptions.Singleline);
-
-            foreach (Match match in enum_pattern.Matches(content))
-            {
-                var name = match.Groups["name"].Success && !string.IsNullOrWhiteSpace(match.Groups["name"].Value)
-                    ? match.Groups["name"].Value
-                    : match.Groups["alias"].Value;
-
-                var line_number = Get_Line_Number(content, match.Index);
-                var enum_entry = new Data_Dictionary_Entry
-                {
-                    Name = name,
-                    Kind = Entry_Kind.Enum,
-                    Language = language,
-                    Data_Type = "enum",
-                    File_Path = file_path,
-                    Line_Number = line_number
-                };
-
-                // Parse enum members
-                var body = match.Groups["body"].Value;
-                var member_pattern = new Regex(@"(?<name>\w+)\s*(?:=\s*(?<value>[^,\r\n]+))?");
-                foreach (Match member_match in member_pattern.Matches(body))
-                {
-                    if (!string.IsNullOrWhiteSpace(member_match.Groups["name"].Value))
-                    {
-                        var member_entry = new Data_Dictionary_Entry
-                        {
-                            Name = member_match.Groups["name"].Value,
-                            Kind = Entry_Kind.Enum_Member,
-                            Language = language,
-                            Data_Type = name,
-                            Value = member_match.Groups["value"].Success ? member_match.Groups["value"].Value.Trim() : "",
-                            File_Path = file_path,
-                            Parent_Type = name
-                        };
-                        enum_entry.Members.Add(member_entry);
-                        _entries.Add(member_entry);
-                    }
-                }
-
-                _entries.Add(enum_entry);
-            }
-
-            // Parse const variables
-            var const_pattern = new Regex(
-                @"const\s+(?<type>[\w\s\*]+?)\s+(?<name>\w+)\s*=\s*(?<value>[^;]+);",
-                RegexOptions.Multiline);
-
-            foreach (Match match in const_pattern.Matches(content))
-            {
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = match.Groups["name"].Value,
-                    Kind = Entry_Kind.Constant,
-                    Language = language,
-                    Data_Type = match.Groups["type"].Value.Trim(),
-                    Value = match.Groups["value"].Value.Trim(),
-                    File_Path = file_path,
-                    Line_Number = line_number
-                };
-                _entries.Add(entry);
-            }
-
-            // Parse C/C++ functions
-            var function_pattern = new Regex(
-                @"(?<return>[\w\s\*]+?)\s+(?<name>\w+)\s*\((?<params>[^)]*)\)\s*\{",
-                RegexOptions.Multiline);
-
-            foreach (Match match in function_pattern.Matches(content))
-            {
-                var func_name = match.Groups["name"].Value;
-                var return_type = match.Groups["return"].Value.Trim();
-
-                // Skip if it's a control structure or keyword
-                if (func_name == "if" || func_name == "while" || func_name == "for" || func_name == "switch")
-                    continue;
-                if (return_type == "struct" || return_type == "enum" || return_type == "typedef")
-                    continue;
-                if (return_type.Contains("#"))
-                    continue;
-
-                var line_number = Get_Line_Number(content, match.Index);
-                var entry = new Data_Dictionary_Entry
-                {
-                    Name = func_name,
-                    Kind = Entry_Kind.Method,
-                    Language = language,
-                    Data_Type = return_type,
-                    File_Path = file_path,
-                    Line_Number = line_number,
-                    Parameters = Parse_C_Parameters(match.Groups["params"].Value)
-                };
-                _entries.Add(entry);
-            }
-        }
-
-        /// <summary>
-        /// Parses C/C++ function parameters.
-        /// </summary>
-        private List<Parameter_Info> Parse_C_Parameters(string param_string)
-        {
-            var parameters = new List<Parameter_Info>();
-            if (string.IsNullOrWhiteSpace(param_string) || param_string.Trim() == "void")
-                return parameters;
-
-            var parts = param_string.Split(',');
-            foreach (var part in parts)
-            {
-                var trimmed = part.Trim();
-                if (string.IsNullOrWhiteSpace(trimmed))
-                    continue;
-
-                var param = new Parameter_Info();
-
-                // Handle pointer types and find the name
-                // Format is typically: type name or type *name or type* name
-                var last_space = trimmed.LastIndexOf(' ');
-                var last_star = trimmed.LastIndexOf('*');
-
-                if (last_space > last_star)
-                {
-                    param.Type = trimmed.Substring(0, last_space).Trim();
-                    param.Name = trimmed.Substring(last_space + 1).Trim();
-                }
-                else if (last_star >= 0)
-                {
-                    param.Type = trimmed.Substring(0, last_star + 1).Trim();
-                    param.Name = trimmed.Substring(last_star + 1).Trim();
-                }
-                else
-                {
-                    param.Type = trimmed;
-                    param.Name = "";
-                }
-
-                // Remove any array brackets from name
-                var bracket_pos = param.Name.IndexOf('[');
-                if (bracket_pos > 0)
-                {
-                    param.Type += param.Name.Substring(bracket_pos);
-                    param.Name = param.Name.Substring(0, bracket_pos);
-                }
-
-                parameters.Add(param);
-            }
-
-            return parameters;
-        }
-
-        /// <summary>
-        /// Gets the line number for a character position in the content.
-        /// </summary>
-        private int Get_Line_Number(string content, int position)
-        {
-            return content.Substring(0, position).Count(c => c == '\n') + 1;
-        }
-
-        /// <summary>
-        /// Parses namespace declarations and returns a list of (start, end, name) ranges.
-        /// Supports both block-scoped and file-scoped namespaces.
-        /// </summary>
-        private List<(int Start, int End, string Name)> Parse_Namespace_Ranges(string content)
-        {
-            var ranges = new List<(int Start, int End, string Name)>();
-
-            // File-scoped namespace (C# 10+): namespace Foo.Bar;
-            var file_scoped_pattern = new Regex(@"namespace\s+([\w.]+)\s*;", RegexOptions.Multiline);
-            var file_scoped_match = file_scoped_pattern.Match(content);
-            if (file_scoped_match.Success)
-            {
-                ranges.Add((file_scoped_match.Index, content.Length, file_scoped_match.Groups[1].Value));
-                return ranges;
-            }
-
-            // Block-scoped namespaces: namespace Foo.Bar { ... }
-            var block_pattern = new Regex(@"namespace\s+([\w.]+)\s*\{", RegexOptions.Multiline);
-            foreach (Match match in block_pattern.Matches(content))
-            {
-                int start = match.Index;
-                string name = match.Groups[1].Value;
-                int brace_start = match.Index + match.Length - 1;
-
-                // Find matching closing brace
-                int depth = 1;
-                int end = content.Length;
-                for (int i = brace_start + 1; i < content.Length && depth > 0; i++)
-                {
-                    if (content[i] == '{')
-                        depth++;
-                    else if (content[i] == '}')
-                        depth--;
-                    if (depth == 0)
-                        end = i;
-                }
-
-                ranges.Add((start, end, name));
-            }
-
-            return ranges;
-        }
-
-        /// <summary>
-        /// Gets the namespace for a given position in the content.
-        /// </summary>
-        private string Get_Namespace_At_Position(List<(int Start, int End, string Name)> ranges, int position)
-        {
-            // Find the innermost namespace containing this position
-            string result = string.Empty;
-            foreach (var (start, end, name) in ranges)
-            {
-                if (position >= start && position <= end)
-                {
-                    // Prefer more specific (nested) namespace
-                    if (string.IsNullOrEmpty(result) || name.Length > result.Length)
-                    {
-                        result = name;
-                    }
-                }
-            }
-            return result;
-        }
-
-        /// <summary>
-        /// Builds lookup indexes after scanning.
-        /// </summary>
-        private void Build_Indexes()
-        {
-            foreach (var entry in _entries)
-            {
-                // Index by file
-                if (!_entries_by_file.ContainsKey(entry.File_Path))
-                {
-                    _entries_by_file[entry.File_Path] = new List<Data_Dictionary_Entry>();
-                }
-                _entries_by_file[entry.File_Path].Add(entry);
-
-                // Index by kind
-                if (!_entries_by_kind.ContainsKey(entry.Kind))
-                {
-                    _entries_by_kind[entry.Kind] = new List<Data_Dictionary_Entry>();
-                }
-                _entries_by_kind[entry.Kind].Add(entry);
-
-                // Index by name (fully qualified)
-                var qualified_name = string.IsNullOrEmpty(entry.Parent_Type)
-                    ? entry.Name
-                    : $"{entry.Parent_Type}.{entry.Name}";
-                _entries_by_name[qualified_name] = entry;
-
-                // Index by namespace
-                var ns = string.IsNullOrEmpty(entry.Namespace) ? "(global)" : entry.Namespace;
-                if (!_entries_by_namespace.ContainsKey(ns))
-                {
-                    _entries_by_namespace[ns] = new List<Data_Dictionary_Entry>();
-                }
-                _entries_by_namespace[ns].Add(entry);
-            }
-        }
-
-        // =====================================================================
-        // Query Methods
-        // =====================================================================
-
-        /// <summary>
-        /// Gets entries by kind.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_By_Kind(Entry_Kind kind)
-        {
-            return _entries_by_kind.TryGetValue(kind, out var list) ? list : Enumerable.Empty<Data_Dictionary_Entry>();
-        }
-
-        /// <summary>
-        /// Gets entries from a specific file.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_By_File(string file_path)
-        {
-            var full_path = Path.GetFullPath(file_path);
-            return _entries_by_file.TryGetValue(full_path, out var list) ? list : Enumerable.Empty<Data_Dictionary_Entry>();
-        }
-
-        /// <summary>
-        /// Gets an entry by name.
-        /// </summary>
-        public Data_Dictionary_Entry? Get_By_Name(string name)
-        {
-            return _entries_by_name.TryGetValue(name, out var entry) ? entry : null;
-        }
-
-        /// <summary>
-        /// Searches entries by name pattern.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Search(string pattern, bool case_sensitive = false)
-        {
-            var regex = new Regex(pattern, case_sensitive ? RegexOptions.None : RegexOptions.IgnoreCase);
-            return _entries.Where(e => regex.IsMatch(e.Name));
-        }
-
-        /// <summary>
-        /// Gets all classes.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_Classes() => Get_By_Kind(Entry_Kind.Class);
-
-        /// <summary>
-        /// Gets all structs.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_Structs() => Get_By_Kind(Entry_Kind.Struct);
-
-        /// <summary>
-        /// Gets all enums.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_Enums() => Get_By_Kind(Entry_Kind.Enum);
-
-        /// <summary>
-        /// Gets all constants (const and #define).
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_Constants() =>
-            Get_By_Kind(Entry_Kind.Constant).Concat(Get_By_Kind(Entry_Kind.Define));
-
-        /// <summary>
-        /// Gets all properties.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_Properties() => Get_By_Kind(Entry_Kind.Property);
-
-        /// <summary>
-        /// Gets all fields.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_Fields() => Get_By_Kind(Entry_Kind.Field);
-
-        /// <summary>
-        /// Gets all methods.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_Methods() => Get_By_Kind(Entry_Kind.Method);
-
-        /// <summary>
-        /// Gets all constructors.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_Constructors() => Get_By_Kind(Entry_Kind.Constructor);
-
-        /// <summary>
-        /// Gets all events.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_Events() => Get_By_Kind(Entry_Kind.Event);
-
-        /// <summary>
-        /// Gets all delegates.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_Delegates() => Get_By_Kind(Entry_Kind.Delegate);
-
-        // =====================================================================
-        // Namespace Query Methods
-        // =====================================================================
-
-        /// <summary>
-        /// Gets all unique namespaces found in the scanned code.
-        /// </summary>
-        public IEnumerable<string> Get_Namespaces()
-        {
-            return _entries_by_namespace.Keys.OrderBy(n => n);
-        }
-
-        /// <summary>
-        /// Gets all entries in a specific namespace.
-        /// Use "(global)" for entries without a namespace.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_By_Namespace(string namespace_name)
-        {
-            return _entries_by_namespace.TryGetValue(namespace_name, out var list)
-                ? list
-                : Enumerable.Empty<Data_Dictionary_Entry>();
-        }
-
-        /// <summary>
-        /// Gets all entries in namespaces matching a pattern (supports wildcards).
-        /// Example: "MyApp.*" matches "MyApp.Core", "MyApp.Data", etc.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_By_Namespace_Pattern(string pattern)
-        {
-            var regex_pattern = "^" + Regex.Escape(pattern).Replace("\\*", ".*") + "$";
-            var regex = new Regex(regex_pattern, RegexOptions.IgnoreCase);
-
-            return _entries_by_namespace
-                .Where(kvp => regex.IsMatch(kvp.Key))
-                .SelectMany(kvp => kvp.Value);
-        }
-
-        /// <summary>
-        /// Gets entries filtered by namespace and kind.
-        /// </summary>
-        public IEnumerable<Data_Dictionary_Entry> Get_By_Namespace_And_Kind(string namespace_name, Entry_Kind kind)
-        {
-            return Get_By_Namespace(namespace_name).Where(e => e.Kind == kind);
-        }
-
-        /// <summary>
-        /// Gets a summary of entry counts per namespace.
-        /// </summary>
-        public Dictionary<string, int> Get_Namespace_Summary()
-        {
-            return _entries_by_namespace
-                .ToDictionary(kvp => kvp.Key, kvp => kvp.Value.Count)
-                .OrderBy(kvp => kvp.Key)
-                .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
-        }
-
-        // =====================================================================
-        // Export Methods
-        // =====================================================================
-
-        /// <summary>
-        /// Exports the data dictionary to JSON.
-        /// </summary>
-        public string To_Json(bool indented = true)
-        {
-            var export_data = new
-            {
-                Root_Directory,
-                Scan_Time,
-                Total_Files_Scanned,
-                Total_Entries = _entries.Count,
-                Summary = new
-                {
-                    Classes = Get_By_Kind(Entry_Kind.Class).Count(),
-                    Structs = Get_By_Kind(Entry_Kind.Struct).Count(),
-                    Interfaces = Get_By_Kind(Entry_Kind.Interface).Count(),
-                    Enums = Get_By_Kind(Entry_Kind.Enum).Count(),
-                    Enum_Members = Get_By_Kind(Entry_Kind.Enum_Member).Count(),
-                    Constants = Get_By_Kind(Entry_Kind.Constant).Count(),
-                    Defines = Get_By_Kind(Entry_Kind.Define).Count(),
-                    Fields = Get_By_Kind(Entry_Kind.Field).Count(),
-                    Properties = Get_By_Kind(Entry_Kind.Property).Count(),
-                    Methods = Get_By_Kind(Entry_Kind.Method).Count(),
-                    Constructors = Get_By_Kind(Entry_Kind.Constructor).Count(),
-                    Events = Get_By_Kind(Entry_Kind.Event).Count(),
-                    Delegates = Get_By_Kind(Entry_Kind.Delegate).Count(),
-                    Typedefs = Get_By_Kind(Entry_Kind.Typedef).Count()
-                },
-                Namespaces = Get_Namespace_Summary(),
-                Entries = _entries.Where(e => e.Kind != Entry_Kind.Enum_Member && e.Kind != Entry_Kind.Field || !string.IsNullOrEmpty(e.Parent_Type) == false)
+              Name = Member_Match.Groups [ "name" ].Value,
+              Kind = Entry_Kind.Enum_Member,
+              Language = Language,
+              Data_Type = Name,
+              Value = Member_Match.Groups [ "value" ].Success ? Member_Match.Groups [ "value" ].Value.Trim ( ) : "",
+              File_Path = File_Path,
+              Parent_Type = Name
             };
-
-            var options = new JsonSerializerOptions
-            {
-                WriteIndented = indented,
-                Converters = { new JsonStringEnumConverter() }
-            };
-
-            return JsonSerializer.Serialize(export_data, options);
+            Enum_Entry.Members.Add ( Member_Entry );
+            _Entries.Add ( Member_Entry );
+          }
         }
 
-        /// <summary>
-        /// Exports the data dictionary to a JSON file.
-        /// </summary>
-        public void Save_To_Json(string file_path, bool indented = true)
+        _Entries.Add ( Enum_Entry );
+      }
+
+
+
+      foreach ( Match Match in Constant_Variable_Pattern.Matches ( Content ) )
+      {
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
         {
-            File.WriteAllText(file_path, To_Json(indented));
+          Name = Match.Groups [ "name" ].Value,
+          Kind = Entry_Kind.Constant,
+          Language = Language,
+          Data_Type = Match.Groups [ "type" ].Value.Trim ( ),
+          Value = Match.Groups [ "value" ].Value.Trim ( ),
+          File_Path = File_Path,
+          Line_Number = Line_Number
+        };
+        _Entries.Add ( Entry );
+      }
+
+
+
+      foreach ( Match Match in Function_Pattern.Matches ( Content ) )
+      {
+        var Func_Name = Match.Groups [ "name" ].Value;
+        var Return_Type = Match.Groups [ "return" ].Value.Trim ( );
+
+        // Clean up return type - strip leading asterisks/whitespace from comment separators
+        Return_Type = Regex.Replace ( Return_Type, @"^[\s\*]+(?=\w)", "" ).Trim ( );
+
+        // Skip if it's a control structure or keyword
+        if ( Func_Name == "if" || Func_Name == "while" || Func_Name == "for" || Func_Name == "switch" )
+          continue;
+        if ( Return_Type == "struct" || Return_Type == "enum" || Return_Type == "typedef" )
+          continue;
+        if ( Return_Type.Contains ( "#" ) )
+          continue;
+        // Skip if return type has no alphanumeric characters (likely captured from comments)
+        if ( !Return_Type.Any ( Ch => char.IsLetterOrDigit ( Ch ) ) )
+          continue;
+
+        var Line_Number = Get_Line_Number ( Content, Match.Index );
+        var Entry = new Data_Dictionary_Entry
+        {
+          Name = Func_Name,
+          Kind = Entry_Kind.Method,
+          Language = Language,
+          Data_Type = Return_Type,
+          File_Path = File_Path,
+          Line_Number = Line_Number,
+          Parameters = Parse_C_Parameters ( Match.Groups [ "params" ].Value )
+        };
+        _Entries.Add ( Entry );
+      }
+    }
+
+    /// <summary>
+    /// Parses C/C++ function parameters.
+    /// </summary>
+    private List<Parameter_Info> Parse_C_Parameters ( string Param_String )
+    {
+      var Parameters = new List<Parameter_Info> ( );
+
+      if ( string.IsNullOrWhiteSpace ( Param_String ) || Param_String.Trim ( ) == "void" )
+        return Parameters;
+
+      var Parts = Param_String.Split ( ',' );
+      foreach ( var Part in Parts )
+      {
+        var Trimmed = Part.Trim ( );
+        if ( string.IsNullOrWhiteSpace ( Trimmed ) )
+          continue;
+
+        var Param = new Parameter_Info ( );
+
+        // Handle pointer types and find the name
+        // Format is typically: type name or type *name or type* name
+        var Last_Space = Trimmed.LastIndexOf ( ' ' );
+        var Last_Star = Trimmed.LastIndexOf ( '*' );
+
+        if ( Last_Space > Last_Star )
+        {
+          Param.Type = Trimmed.Substring ( 0, Last_Space ).Trim ( );
+          Param.Name = Trimmed.Substring ( Last_Space + 1 ).Trim ( );
+        }
+        else if ( Last_Star >= 0 )
+        {
+          Param.Type = Trimmed.Substring ( 0, Last_Star + 1 ).Trim ( );
+          Param.Name = Trimmed.Substring ( Last_Star + 1 ).Trim ( );
+        }
+        else
+        {
+          Param.Type = Trimmed;
+          Param.Name = "";
         }
 
-        /// <summary>
-        /// Generates a summary report.
-        /// </summary>
-        public string Generate_Summary()
+        // Remove any array brackets from name
+        var Bracket_Pos = Param.Name.IndexOf ( '[' );
+        if ( Bracket_Pos > 0 )
         {
-            var lines = new List<string>
+          Param.Type += Param.Name.Substring ( Bracket_Pos );
+          Param.Name = Param.Name.Substring ( 0, Bracket_Pos );
+        }
+
+        Parameters.Add ( Param );
+      }
+
+      return Parameters;
+    }
+
+    /// <summary>
+    /// Gets the line number for a character position in the content.
+    /// </summary>
+    private int Get_Line_Number ( string Content, int Position )
+    {
+      return Content.Substring ( 0, Position ).Count ( C => C == '\n' ) + 1;
+    }
+
+    /// <summary>
+    /// Parses namespace declarations and returns a list of (start, end, name) ranges.
+    /// Supports both block-scoped and file-scoped namespaces.
+    /// </summary>
+    private List<(int Start, int End, string Name)> Parse_Namespace_Ranges ( string Content )
+    {
+      var Ranges = new List<(int Start, int End, string Name)> ( );
+
+      // File-scoped namespace (C# 10+): namespace Foo.Bar;
+      var File_Scoped_Pattern = new Regex ( @"namespace\s+([\w.]+)\s*;", RegexOptions.Multiline );
+      var File_Scoped_Match = File_Scoped_Pattern.Match ( Content );
+
+      if ( File_Scoped_Match.Success )
+      {
+        Ranges.Add ( (File_Scoped_Match.Index, Content.Length, File_Scoped_Match.Groups [ 1 ].Value) );
+        return Ranges;
+      }
+
+
+
+      foreach ( Match Match in Block_Pattern.Matches ( Content ) )
+      {
+        int Start = Match.Index;
+        string Name = Match.Groups [ 1 ].Value;
+        int Brace_Start = Match.Index + Match.Length - 1;
+
+        // Find matching closing brace
+        int Depth = 1;
+        int End = Content.Length;
+        for ( int Count = Brace_Start + 1; Count < Content.Length && Depth > 0; Count++ )
+        {
+          if ( Content [ Count ] == '{' )
+            Depth++;
+          else if ( Content [ Count ] == '}' )
+            Depth--;
+          if ( Depth == 0 )
+            End = Count;
+        }
+
+        Ranges.Add ( (Start, End, Name) );
+      }
+
+      return Ranges;
+    }
+
+    /// <summary>
+    /// Gets the namespace for a given position in the content.
+    /// </summary>
+    private string Get_Namespace_At_Position ( List<(int Start, int End, string Name)> Ranges, int Position )
+    {
+      // Find the innermost namespace containing this position
+      string Result = string.Empty;
+      foreach ( var (Start, End, Name) in Ranges )
+      {
+        if ( Position >= Start && Position <= End )
+        {
+          // Prefer more specific (nested) namespace
+          if ( string.IsNullOrEmpty ( Result ) || Name.Length > Result.Length )
+          {
+            Result = Name;
+          }
+        }
+      }
+      return Result;
+    }
+
+    /// <summary>
+    /// Builds lookup indexes after scanning.
+    /// </summary>
+    private void Build_Indexes ( )
+    {
+      foreach ( var Entry in _Entries )
+      {
+        // Index by file
+        if ( !_Entries_By_File.ContainsKey ( Entry.File_Path ) )
+        {
+          _Entries_By_File [ Entry.File_Path ] = new List<Data_Dictionary_Entry> ( );
+        }
+        _Entries_By_File [ Entry.File_Path ].Add ( Entry );
+
+        // Index by kind
+        if ( !_Entries_By_Kind.ContainsKey ( Entry.Kind ) )
+        {
+          _Entries_By_Kind [ Entry.Kind ] = new List<Data_Dictionary_Entry> ( );
+        }
+        _Entries_By_Kind [ Entry.Kind ].Add ( Entry );
+        // Index by name (fully qualified)
+        var Qualified_Name = string.IsNullOrEmpty ( Entry.Parent_Type )
+            ? Entry.Name
+            : $"{Entry.Parent_Type}.{Entry.Name}";
+        _Entries_By_Name [ Qualified_Name ] = Entry;
+
+        // Index by namespace
+        var Name_Space = string.IsNullOrEmpty ( Entry.Namespace ) ? "(global)" : Entry.Namespace;
+        if ( !_Entries_By_Namespace.ContainsKey ( Name_Space ) )
+        {
+          _Entries_By_Namespace [ Name_Space ] = new List<Data_Dictionary_Entry> ( );
+        }
+        _Entries_By_Namespace [ Name_Space ].Add ( Entry );
+      }
+    }
+
+
+    // =====================================================================
+    // Query Methods
+    // =====================================================================
+
+    /// <summary>
+    /// Gets entries by kind.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_By_Kind ( Entry_Kind Kind )
+    {
+      return _Entries_By_Kind.TryGetValue ( Kind, out var List ) ? List : Enumerable.Empty<Data_Dictionary_Entry> ( );
+    }
+
+    /// <summary>
+    /// Gets entries from a specific file.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_By_File ( string File_Path )
+    {
+      var Full_Path = Path.GetFullPath ( File_Path );
+      return _Entries_By_File.TryGetValue ( Full_Path, out var List ) ? List : Enumerable.Empty<Data_Dictionary_Entry> ( );
+    }
+
+    /// <summary>
+    /// Gets an entry by name.
+    /// </summary>
+    public Data_Dictionary_Entry? Get_By_Name ( string Name )
+    {
+      return _Entries_By_Name.TryGetValue ( Name, out var Entry ) ? Entry : null;
+    }
+
+    /// <summary>
+    /// Searches entries by name pattern.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Search ( string Pattern, bool Case_Sensitive = false )
+    {
+      var Regex = new Regex ( Pattern, Case_Sensitive ? RegexOptions.None : RegexOptions.IgnoreCase );
+      return _Entries.Where ( E => Regex.IsMatch ( E.Name ) );
+    }
+
+    /// <summary>
+    /// Gets all classes.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_Classes ( ) => Get_By_Kind ( Entry_Kind.Class );
+
+    /// <summary>
+    /// Gets all structs.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_Structs ( ) => Get_By_Kind ( Entry_Kind.Struct );
+
+    /// <summary>
+    /// Gets all enums.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_Enums ( ) => Get_By_Kind ( Entry_Kind.Enum );
+
+    /// <summary>
+    /// Gets all constants (const and #define).
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_Constants ( ) =>
+        Get_By_Kind ( Entry_Kind.Constant ).Concat ( Get_By_Kind ( Entry_Kind.Define ) );
+
+    /// <summary>
+    /// Gets all properties.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_Properties ( ) => Get_By_Kind ( Entry_Kind.Property );
+
+    /// <summary>
+    /// Gets all fields.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_Fields ( ) => Get_By_Kind ( Entry_Kind.Field );
+
+    /// <summary>
+    /// Gets all methods.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_Methods ( ) => Get_By_Kind ( Entry_Kind.Method );
+
+    /// <summary>
+    /// Gets all constructors.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_Constructors ( ) => Get_By_Kind ( Entry_Kind.Constructor );
+
+    /// <summary>
+    /// Gets all events.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_Events ( ) => Get_By_Kind ( Entry_Kind.Event );
+
+    /// <summary>
+    /// Gets all delegates.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_Delegates ( ) => Get_By_Kind ( Entry_Kind.Delegate );
+
+    // =====================================================================
+    // Namespace Query Methods
+    // =====================================================================
+
+    /// <summary>
+    /// Gets all unique namespaces found in the scanned code.
+    /// </summary>
+    public IEnumerable<string> Get_Namespaces ( )
+    {
+      return _Entries_By_Namespace.Keys.OrderBy ( N => N );
+    }
+
+    /// <summary>
+    /// Gets all entries in a specific namespace.
+    /// Use "(global)" for entries without a namespace.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_By_Namespace ( string Namespace_Name )
+    {
+      return _Entries_By_Namespace.TryGetValue ( Namespace_Name, out var List )
+          ? List
+          : Enumerable.Empty<Data_Dictionary_Entry> ( );
+    }
+
+    /// <summary>
+    /// Gets all entries in namespaces matching a pattern (supports wildcards).
+    /// Example: "MyApp.*" matches "MyApp.Core", "MyApp.Data", etc.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_By_Namespace_Pattern ( string Pattern )
+    {
+      var Regex_Pattern = "^" + Regex.Escape ( Pattern ).Replace ( "\\*", ".*" ) + "$";
+      var Regex_Expression = new Regex ( Regex_Pattern, RegexOptions.IgnoreCase );
+
+      return _Entries_By_Namespace
+          .Where ( Kvp => Regex_Expression.IsMatch ( Kvp.Key ) )
+          .SelectMany ( Kvp => Kvp.Value );
+    }
+
+    /// <summary>
+    /// Gets entries filtered by namespace and kind.
+    /// </summary>
+    public IEnumerable<Data_Dictionary_Entry> Get_By_Namespace_And_Kind ( string Namespace_Name, Entry_Kind Kind )
+    {
+      return Get_By_Namespace ( Namespace_Name ).Where ( E => E.Kind == Kind );
+    }
+
+    /// <summary>
+    /// Gets a summary of entry counts per namespace.
+    /// </summary>
+    public Dictionary<string, int> Get_Namespace_Summary ( )
+    {
+      return _Entries_By_Namespace
+          .ToDictionary ( Kvp => Kvp.Key, Kvp => Kvp.Value.Count )
+          .OrderBy ( Kvp => Kvp.Key )
+          .ToDictionary ( Kvp => Kvp.Key, Kvp => Kvp.Value );
+    }
+
+    // =====================================================================
+    // Export Methods
+    // =====================================================================
+
+    /// <summary>
+    /// Exports the data dictionary to JSON.
+    /// </summary>
+    public string To_Json ( bool Indented = true )
+    {
+      var Export_Data = new
+      {
+        Root_Directory,
+        Scan_Time,
+        Total_Files_Scanned,
+        Total_Entries = _Entries.Count,
+        Summary = new
+        {
+          Classes = Get_By_Kind ( Entry_Kind.Class ).Count ( ),
+          Structs = Get_By_Kind ( Entry_Kind.Struct ).Count ( ),
+          Interfaces = Get_By_Kind ( Entry_Kind.Interface ).Count ( ),
+          Enums = Get_By_Kind ( Entry_Kind.Enum ).Count ( ),
+          Enum_Members = Get_By_Kind ( Entry_Kind.Enum_Member ).Count ( ),
+          Constants = Get_By_Kind ( Entry_Kind.Constant ).Count ( ),
+          Defines = Get_By_Kind ( Entry_Kind.Define ).Count ( ),
+          Fields = Get_By_Kind ( Entry_Kind.Field ).Count ( ),
+          Properties = Get_By_Kind ( Entry_Kind.Property ).Count ( ),
+          Methods = Get_By_Kind ( Entry_Kind.Method ).Count ( ),
+          Constructors = Get_By_Kind ( Entry_Kind.Constructor ).Count ( ),
+          Events = Get_By_Kind ( Entry_Kind.Event ).Count ( ),
+          Delegates = Get_By_Kind ( Entry_Kind.Delegate ).Count ( ),
+          Typedefs = Get_By_Kind ( Entry_Kind.Typedef ).Count ( )
+        },
+        Namespaces = Get_Namespace_Summary ( ),
+        Entries = _Entries.Where ( E => E.Kind != Entry_Kind.Enum_Member && E.Kind != Entry_Kind.Field || !string.IsNullOrEmpty ( E.Parent_Type ) == false )
+      };
+
+      var Options = new JsonSerializerOptions
+      {
+        WriteIndented = Indented,
+        Converters = { new JsonStringEnumConverter ( ) }
+      };
+
+      return JsonSerializer.Serialize ( Export_Data, Options );
+    }
+
+    /// <summary>
+    /// Exports the data dictionary to a JSON file.
+    /// </summary>
+    public void Save_To_Json ( string File_Path, bool Indented = true )
+    {
+      File.WriteAllText ( File_Path, To_Json ( Indented ) );
+    }
+
+    /// <summary>
+    /// Generates a summary report.
+    /// </summary>
+    public string Generate_Summary ( )
+    {
+      var Lines = new List<string>
             {
                 "=".PadRight(70, '='),
                 " DATA DICTIONARY SUMMARY",
@@ -1374,7 +1509,7 @@ namespace Data_Dictionary_Generator
                 $" Root Directory:     {Root_Directory}",
                 $" Scan Time:          {Scan_Time:yyyy-MM-dd HH:mm:ss}",
                 $" Files Scanned:      {Total_Files_Scanned}",
-                $" Total Entries:      {_entries.Count}",
+                $" Total Entries:      {_Entries.Count}",
                 "-".PadRight(70, '-'),
                 " ELEMENT COUNTS:",
                 "-".PadRight(70, '-'),
@@ -1397,14 +1532,14 @@ namespace Data_Dictionary_Generator
                 "-".PadRight(70, '-')
             };
 
-            foreach (var kvp in Get_Namespace_Summary())
-            {
-                lines.Add($"   {kvp.Key,-40} {kvp.Value,5} entries");
-            }
+      foreach ( var Kvp in Get_Namespace_Summary ( ) )
+      {
+        Lines.Add ( $"   {Kvp.Key,-40} {Kvp.Value,5} entries" );
+      }
 
-            lines.Add("=".PadRight(70, '='));
+      Lines.Add ( "=".PadRight ( 70, '=' ) );
 
-            return string.Join(Environment.NewLine, lines);
-        }
+      return string.Join ( Environment.NewLine, Lines );
     }
+  }
 }
