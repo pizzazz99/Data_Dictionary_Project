@@ -1,195 +1,191 @@
-/*
- * =============================================================================
- * DATA DICTIONARY GENERATOR - MainForm.cs
- * =============================================================================
- *
- * DESCRIPTION:
- * ------------
- * This is the main Windows Forms user interface for the Data Dictionary
- * Generator application. It provides a comprehensive GUI for scanning source
- * code directories and generating detailed data dictionaries that catalog
- * all code elements including classes, structs, enums, constants, methods,
- * properties, fields, events, delegates, and more.
- *
- * The application supports multiple programming languages:
- *   - C# (.cs files)
- *   - C (.c, .h files)
- *   - C++ (.cpp, .hpp files)
- *
- * =============================================================================
- * USER INTERFACE COMPONENTS:
- * =============================================================================
- *
- * MAIN MENU:
- *   File Menu:
- *     - Open Directory: Browse and select a root directory to scan
- *     - Export to JSON: Save the data dictionary as a JSON file
- *     - Export Summary: Save a text summary report
- *     - Export to CSV: Save the data dictionary as a CSV file
- *     - Export to HTML: Save the data dictionary as a filterable HTML page
- *     - Save Scan: Save the current scan as a JSON baseline for comparison
- *     - Load & Compare: Load a saved scan and compare it against the current
- *     - Exit: Close the application
- *
- *   View Menu:
- *     - Expand All: Expand all nodes in the tree view
- *     - Collapse All: Collapse all nodes in the tree view
- *
- *   Options Menu:
- *     - Tree View Font/Colors: Customize tree view appearance
- *     - Grid View Font/Colors: Customize data grid appearance
- *     - Summary Font/Colors: Customize summary text appearance
- *     - Reset to Defaults: Restore all display settings
- *     - Save Settings Now: Manually save current settings
- *     - Auto-Save on Exit: Toggle automatic settings persistence
- *
- *   Help Menu:
- *     - About: Display application information
- *
- * SCAN CONFIGURATION PANEL:
- *   - Root Directory: Text field with Browse button to select scan location
- *   - File Type Checkboxes: Filter which file types to include
- *       * C# Files (*.cs)
- *       * C/C++ Files (*.c, *.cpp)
- *       * Header Files (*.h, *.hpp)
- *   - Include Patterns: Additional glob patterns to include
- *   - Exclude Patterns: Directory/file patterns to skip (e.g., bin, obj, .git)
- *   - Scan Directory Button: Initiates the scanning process
- *
- * FILTER PANEL:
- *   - Kind Filter: Checkbox list to show/hide specific entry types
- *       * Classes, Structs, Interfaces, Enums, Enum Members
- *       * Constants, Fields, Properties, Methods, Constructors
- *       * Events, Delegates, Typedefs, Defines
- *   - Select All / Clear All: Quick filter selection buttons
- *   - Search Box: Regex-enabled search by name with case-sensitive option
- *   - Color Legend: Visual guide mapping entry kinds to their icon colors
- *
- * RESULTS DISPLAY (Tabbed Interface):
- *   Tree View Tab:
- *     - Hierarchical display of entries organized by:
- *         File -> Namespace -> Entry Kind -> Individual Entries
- *     - Color-coded icons per entry kind for visual identification
- *     - Shows entry details: [Kind] access modifiers name : type = value
- *     - Enum/struct members shown as child nodes
- *     - Double-click opens source file at the entry's line number
- *     - Right-click context menu: Copy Name, Copy Path, Open File
- *
- *   Grid View Tab:
- *     - Sortable table with columns:
- *         Kind | Name | Type | Value | Access | Namespace | File | Line
- *     - Double-click opens source file at line number
- *     - Supports column sorting by clicking headers
- *     - Tooltips with full method signatures and parameter details
- *
- *   Summary Tab:
- *     - Text report showing:
- *         * Scan metadata (directory, time, file count)
- *         * Entry counts by category
- *         * Namespace breakdown with entry counts
- *
- * STATUS BAR:
- *   - Left: Current operation status or scan results
- *   - Center: Progress bar (shows real progress during scan)
- *   - Right: Total entries / Filtered entries count
- *
- * =============================================================================
- * KEY FEATURES:
- * =============================================================================
- *
- * 1. MULTI-LANGUAGE SUPPORT
- *    Parses C#, C, and C++ source files using regex-based parsing to extract
- *    code elements without requiring compilation or external dependencies.
- *
- * 2. REAL-TIME PROGRESS REPORTING
- *    Progress bar shows actual scan progress (files processed / total files)
- *    with status updates during the scanning operation.
- *
- * 3. FLEXIBLE FILTERING
- *    - Filter by entry kind using checkboxes
- *    - Regex search with case-sensitivity option
- *    - Include/exclude patterns for file selection
- *
- * 4. INTEGRATED SOURCE NAVIGATION
- *    Double-click any entry to open the source file at the exact line number.
- *    Attempts VS Code first (with --goto flag), falls back to default editor.
- *
- * 5. EXPORT OPTIONS
- *    - JSON export with full entry details and summary statistics
- *    - Text summary report for documentation
- *    - CSV export for spreadsheet analysis
- *    - HTML export with interactive filtering and styled presentation
- *
- * 6. SCAN COMPARISON
- *    Save scan results as a baseline and later compare against a new scan
- *    to identify added and removed entries between two points in time.
- *
- * 7. PERSISTENT SETTINGS
- *    User preferences (fonts, colors, last directory) are automatically
- *    saved to %APPDATA%\DataDictionaryGenerator\settings.json
- *
- * 8. CUSTOMIZABLE APPEARANCE
- *    Full control over fonts and colors for tree view, grid view, and
- *    summary panel through the Options menu.
- *
- * 9. COLOR-CODED TREE VIEW ICONS
- *    Each entry kind has a distinct color icon for quick visual
- *    identification in the tree view, with a matching color legend panel.
- *
- * =============================================================================
- * ARCHITECTURE:
- * =============================================================================
- *
- * MainForm.cs (this file):
- *   - Windows Forms UI implementation
- *   - Event handlers for all user interactions
- *   - View updates (tree, grid, summary)
- *   - Settings persistence (save/load)
- *   - Export methods (CSV, HTML)
- *   - Scan comparison logic
- *
- * MainForm.Designer.cs:
- *   - Auto-generated control definitions and layout
- *   - Event wire-up code
- *
- * Data_Dictionary.cs:
- *   - Core scanning engine
- *   - Source code parsing (regex-based)
- *   - Data model (Entry_Kind, Data_Dictionary_Entry, Parameter_Info)
- *   - Query methods (by kind, namespace, file, name)
- *   - Export functionality (JSON, summary text)
- *
- * =============================================================================
- * USAGE WORKFLOW:
- * =============================================================================
- *
- * 1. Launch the application
- * 2. Browse to or enter the root directory of your source code
- * 3. Select which file types to scan (C#, C/C++, headers)
- * 4. Optionally configure exclude patterns (default: bin, obj, .git, etc.)
- * 5. Click "Scan Directory" and watch the progress bar
- * 6. Browse results in Tree View or Grid View
- * 7. Use filters and search to find specific entries
- * 8. Double-click entries to jump to source code
- * 9. Export results as JSON, CSV, HTML, or text summary as needed
- * 10. Save scan baseline and compare later to track changes
- *
- * =============================================================================
- * DEPENDENCIES:
- * =============================================================================
- *
- * - .NET 9.0 (Windows)
- * - System.Windows.Forms
- * - System.Text.Json
- * - System.Text.RegularExpressions
- * - System.Web (for HTML encoding in HTML export)
- *
- * =============================================================================
- * AUTHOR:      Mike Williams
- * VERSION:     1.0.0
- * LICENSE:     MIT
- * =============================================================================
- */
+// =============================================================================
+// FILE:        MainForm.cs
+// PROJECT:     Data Dictionary Generator
+// NAMESPACE:   Data_Dictionary_Generator
+// =============================================================================
+//
+// DESCRIPTION:
+//   Main application form and primary controller for the Data Dictionary
+//   Generator tool. This file contains all UI event handlers, filter logic,
+//   view update routines, import/export functionality, scan comparison logic,
+//   and display settings management.
+//
+//   The application scans C#, C, and C++ source code directories and produces
+//   a structured "data dictionary" cataloguing every significant code element
+//   found — classes, structs, interfaces, enums, methods, properties, fields,
+//   constants, delegates, events, typedefs, and preprocessor #define macros.
+//   Results are presented in a tree view, a sortable grid view, and a plain-
+//   text summary panel. Cyclomatic complexity, line count, and nesting depth
+//   metrics are computed for methods and displayed with colour-coded severity.
+//
+// -----------------------------------------------------------------------------
+// ARCHITECTURE / RESPONSIBILITIES:
+//
+//   MainForm owns:
+//     · _Dictionary          — the live Data_Dictionary model (entries + meta)
+//     · _Filtered_Entries    — the subset of entries currently visible
+//     · _Settings            — persisted display preferences (fonts, colours,
+//                              last directory, auto-save flag)
+//
+//   Key logical sections (marked by region-style comment banners):
+//     1. Form Lifecycle          — Load, FormClosing
+//     2. Settings Save/Load      — JSON persistence via AppData
+//     3. Menu Item Handlers      — File, View, Options menus
+//     4. Button Handlers         — Browse, Scan, Search, Clear, Select/Clear Kinds
+//     5. Filter Event Handlers   — Kind checklist, complexity checkbox/spinner
+//     6. Tree View Events        — Double-click to open file at line
+//     7. Grid View Events        — Double-click, tooltip, cell formatting
+//     8. Context Menu Handlers   — Copy name, copy path, open file
+//     9. Key Event Handlers      — Enter key in search box
+//    10. Helper Methods          — Pattern building, filter application,
+//                                  view refresh, file opening, path utilities
+//    11. Export Methods          — CSV, HTML, JSON, plain-text summary
+//    12. Scan Comparison         — Diff two saved JSON scans
+//    13. Tree View Icon Methods  — Dynamic colour-coded icon generation
+//
+// -----------------------------------------------------------------------------
+// KEY CLASSES DEFINED IN THIS FILE:
+//
+//   MainForm
+//     The single WinForms Form that constitutes the application window.
+//     Partial class — the designer-generated counterpart is in MainForm.Designer.cs.
+//
+//   Display_Settings_Class
+//     Plain serialisable POCO holding all user-configurable display preferences:
+//       - Font family, size, bold, italic for Tree View / Grid View / Summary panel
+//       - Foreground and background colours (stored as ARGB int)
+//       - Last scanned directory path
+//       - Auto-save-on-exit flag
+//     Serialised to / deserialised from JSON at:
+//       %APPDATA%\DataDictionaryGenerator\settings.json
+//
+//   Comparison_Result  (private nested class)
+//     Transient result of comparing the current scan against a saved baseline:
+//       - Added   : entries present in current scan but absent from baseline
+//       - Removed : entries present in baseline but absent from current scan
+//       - Modified: entries present in both but with changed properties
+//       - Baseline metadata (directory, scan timestamp)
+//
+// -----------------------------------------------------------------------------
+// NOTABLE METHODS:
+//
+//   MainForm_Load
+//     Initialises the kind-filter checklist from the Entry_Kind enum, wires up
+//     the colour-legend paint handler, restores saved settings, and prepares
+//     the DataGridView tooltip and tree view icon list.
+//
+//   Button_Scan_Click
+//     Validates the selected root directory and include/exclude patterns, then
+//     delegates to Data_Dictionary.Scan_Directory() with a progress callback
+//     that updates the status bar and progress indicator. On completion calls
+//     Apply_Filters() and Update_All_Views().
+//
+//   Apply_Filters
+//     Combines the kind-checklist filter, optional regex / substring search
+//     (with case-sensitivity toggle), and optional minimum cyclomatic-complexity
+//     threshold to produce _Filtered_Entries from _Dictionary.Entries.
+//
+//   Update_All_Views
+//     Orchestrates a full UI refresh: Update_Tree_View → Update_Grid_View →
+//     Update_Summary.
+//
+//   Update_Tree_View
+//     Rebuilds the TreeView hierarchy:  File → Namespace → Kind → Entry.
+//     Members of enums and structs are added as child nodes under their parent.
+//     Each node is tagged with either a Data_Dictionary_Entry (leaf) or a
+//     file-path string (file root node), enabling double-click navigation.
+//
+//   Update_Grid_View
+//     Populates a DataTable and binds it as the DataGridView's DataSource.
+//     Columns: Kind, Name (or full signature for methods), Type, Value, Access,
+//     Namespace, File (relative), Line, Complexity, Lines, Nesting.
+//     Hooks Data_Grid_View_Complexity_Cell_Formatting for colour coding.
+//
+//   Data_Grid_View_Complexity_Cell_Formatting
+//     Applies background colours to the Complexity column cells:
+//       ≤ 5   → green   (simple / low risk)
+//       ≤ 10  → yellow  (moderate)
+//       ≤ 20  → orange  (complex / high risk)
+//       > 20  → red     (very high risk / refactor candidate)
+//
+//   Export_To_Html
+//     Generates a self-contained, single-file HTML report with inline CSS and
+//     JavaScript. Includes a live filter input box, colour-coded complexity
+//     cells, entry-kind colour classes, and a scan metadata header.
+//
+//   Export_To_Csv
+//     Writes a UTF-8 CSV with columns: Kind, Name, Type, Value, Access,
+//     Modifiers, Namespace, File, Line, Complexity, Lines, Nesting.
+//     Fields containing commas, quotes, or newlines are properly quoted and
+//     internal double-quotes are escaped per RFC 4180.
+//
+//   Compare_With_Saved_Scan / Show_Comparison_Results
+//     Loads a previously saved JSON baseline, builds lookup dictionaries keyed
+//     by "{Namespace}.{Name}.{Kind}", then computes Added / Removed sets.
+//     Results are displayed in a modal Consolas-font TextBox form.
+//
+//   Open_File_At_Line
+//     Attempts to open the source file in VS Code using the --goto flag
+//     ("code --goto \"<path>:<line>\""). Falls back to the OS default
+//     application if VS Code is not available on the PATH.
+//
+//   Initialize_Tree_View_Icons / Get_Complexity_Color / Get_Color_For_Entry_Kind
+//     Programmatically generates 16×16 colour-coded bitmap icons for the
+//     TreeView ImageList, one per Entry_Kind value plus File and Namespace.
+//     The same colour palette is reused for the legend panel and grid cells.
+//
+//   Save_Settings / LoadSettings / ApplySettings
+//     Round-trip JSON serialisation of Display_Settings_Class.
+//     ApplySettings reconstructs Font objects from stored family/size/style
+//     scalars and restores Color values from stored ARGB integers.
+//
+// -----------------------------------------------------------------------------
+// DEPENDENCIES:
+//
+//   Internal types (defined elsewhere in this project):
+//     · Data_Dictionary          — model: entry list, scan method, JSON I/O
+//     · Data_Dictionary_Entry    — single catalogued code element
+//     · Entry_Kind               — enum of all recognised element categories
+//     · Code_Metrics             — static helper: Rate_Complexity(int) → string
+//
+//   Framework / BCL:
+//     · System.Data              — DataTable / DataColumn for grid binding
+//     · System.Diagnostics       — Process / ProcessStartInfo (open-in-editor)
+//     · System.Text              — StringBuilder
+//     · System.Text.Json         — JsonSerializer, JsonElement
+//     · System.Text.RegularExpressions — Regex (search filter)
+//     · System.Web               — HttpUtility.HtmlEncode (HTML export)
+//     · System.Windows.Forms     — entire WinForms UI surface
+//
+// -----------------------------------------------------------------------------
+// SETTINGS PERSISTENCE:
+//
+//   Path  : %APPDATA%\DataDictionaryGenerator\settings.json
+//   Format: Indented JSON (System.Text.Json, WriteIndented = true)
+//   Trigger: Saved automatically on exit when Auto_Save_On_Exit = true,
+//            or manually via Options → Save Settings.
+//   Fallback: If the file is absent or corrupt, default values from the
+//             Display_Settings_Class constructor are used silently.
+//
+// -----------------------------------------------------------------------------
+// COMPLEXITY COLOUR SCALE (McCabe Cyclomatic Complexity):
+//
+//   Score   Class / Colour    Meaning
+//   ------  ----------------  -------------------------------------------------
+//   0       (none)            Not a method, or metric not calculated
+//   1–5     Green  #C6EFCE    Simple logic, low risk
+//   6–10    Yellow #FFEB9C    Moderate complexity, review recommended
+//   11–20   Orange #FFC784    High complexity, refactoring advisable
+//   > 20    Red    #FF9999    Very high risk, difficult to test / maintain
+//
+// -----------------------------------------------------------------------------
+// AUTHOR:      [Your Name / Team]
+// CREATED:     [Creation Date]
+// MODIFIED:    [Last Modified Date]
+// VERSION:     1.0.0
+// LICENSE:     [Your License]
+// =============================================================================
+
 
 using System.Data;
 using System.Diagnostics;
@@ -253,9 +249,49 @@ namespace Data_Dictionary_Generator
 
             // Initialize tree view icons
             Initialize_Tree_View_Icons ( );
-        }
 
-        private void MainForm_FormClosing ( object? Sender, FormClosingEventArgs E )
+      Numeric_Min_Complexity.Enabled = false;  // disabled until checkbox ticked
+
+
+    }
+
+    private void Check_Complexity_Filter_Changed ( object? Sender, EventArgs E )
+    {
+      Numeric_Min_Complexity.Enabled = Check_Complexity_Filter.Checked;
+      Apply_Filters ( );
+      Update_All_Views ( );
+    }
+
+    private void Numeric_Min_Complexity_Changed ( object? Sender, EventArgs E )
+    {
+      if ( Check_Complexity_Filter.Checked )
+      {
+        Apply_Filters ( );
+        Update_All_Views ( );
+      }
+    }
+    private void Data_Grid_View_Complexity_Cell_Formatting ( object? Sender, DataGridViewCellFormattingEventArgs E )
+    {
+      if ( E.RowIndex < 0 || Sender is not DataGridView Grid )
+        return;
+
+      if ( Grid.Columns [ E.ColumnIndex ].Name != "Complexity" )
+        return;
+
+      if ( E.Value == null || E.Value == DBNull.Value )
+        return;
+
+      var Score = (int) E.Value;
+      var Back = Get_Complexity_Color ( Score );
+
+      if ( Back != Color.Empty )
+      {
+        E.CellStyle.BackColor = Back;
+        E.CellStyle.ForeColor = Color.Black;
+      }
+    }
+
+    private void MainForm_FormClosing ( object? Sender, FormClosingEventArgs E )
         {
             // Save settings on exit if auto-save is enabled
             if ( _Settings.Auto_Save_On_Exit )
@@ -1088,7 +1124,21 @@ namespace Data_Dictionary_Generator
 
                 // Location
                 Tooltip.AppendLine ( );
-                Tooltip.Append ( $"File: {Path.GetFileName ( Entry.File_Path )}:{Entry.Line_Number}" );
+
+        // Metrics
+        if ( Entry.Line_Count > 0 || Entry.Cyclomatic_Complexity > 0 )
+        {
+          Tooltip.AppendLine ( );
+          if ( Entry.Cyclomatic_Complexity > 0 )
+            Tooltip.AppendLine ( $"Complexity: {Entry.Cyclomatic_Complexity}  ({Code_Metrics.Rate_Complexity ( Entry.Cyclomatic_Complexity )})" );
+          if ( Entry.Line_Count > 0 )
+            Tooltip.AppendLine ( $"Lines: {Entry.Line_Count}" );
+          if ( Entry.Nesting_Depth > 0 )
+            Tooltip.AppendLine ( $"Max Nesting: {Entry.Nesting_Depth}" );
+        }
+
+
+        Tooltip.Append ( $"File: {Path.GetFileName ( Entry.File_Path )}:{Entry.Line_Number}" );
 
                 E.ToolTipText = Tooltip.ToString ( );
             }
@@ -1250,7 +1300,16 @@ namespace Data_Dictionary_Generator
                     _Filtered_Entries = _Filtered_Entries
                         .Where ( E => Regex.IsMatch ( E.Name ) || Regex.IsMatch ( E.Fully_Qualified_Name ) )
                         .ToList ( );
-                }
+          // Apply complexity filter
+          if ( Check_Complexity_Filter.Checked )
+          {
+            var Min = (int) Numeric_Min_Complexity.Value;
+            _Filtered_Entries = _Filtered_Entries
+                .Where ( E => E.Cyclomatic_Complexity >= Min )
+                .ToList ( );
+          }
+
+        }
                 catch ( ArgumentException )
                 {
                     // Invalid regex pattern - fall back to simple contains
@@ -1396,60 +1455,75 @@ namespace Data_Dictionary_Generator
             return Sb.ToString ( );
         }
 
-        private void Update_Grid_View ( )
+    private void Update_Grid_View ( )
+    {
+      Data_Grid_View_Results.DataSource = null;
+
+      var table = new DataTable ( );
+      table.Columns.Add ( "Kind", typeof ( string ) );
+      table.Columns.Add ( "Name", typeof ( string ) );
+      table.Columns.Add ( "Type", typeof ( string ) );
+      table.Columns.Add ( "Value", typeof ( string ) );
+      table.Columns.Add ( "Access", typeof ( string ) );
+      table.Columns.Add ( "Namespace", typeof ( string ) );
+      table.Columns.Add ( "File", typeof ( string ) );
+      table.Columns.Add ( "Line", typeof ( int ) );
+      table.Columns.Add ( "Complexity", typeof ( int ) );
+      table.Columns.Add ( "Lines", typeof ( int ) );
+      table.Columns.Add ( "Nesting", typeof ( int ) );
+
+      foreach ( var Entry in _Filtered_Entries
+          .Where ( E => E != null )
+          .OrderBy ( E => E.Kind )
+          .ThenBy ( E => E.Name ?? "" ) )
+      {
+        var Name = Entry.Kind == Entry_Kind.Method || Entry.Kind == Entry_Kind.Constructor
+            ? ( Entry.Signature ?? Entry.Name ?? "" )
+            : ( Entry.Name ?? "" );
+
+        table.Rows.Add (
+            Entry.Kind.ToString ( ),
+            Name,
+            Entry.Data_Type ?? "",
+            Entry.Value ?? "",
+            Entry.Access_Modifier ?? "",
+            Entry.Namespace ?? "",
+            Get_Relative_Path ( _Dictionary.Root_Directory, Entry.File_Path ) ?? "",
+            Entry.Line_Number,
+            Entry.Cyclomatic_Complexity > 0 ? Entry.Cyclomatic_Complexity : (object) DBNull.Value,
+            Entry.Line_Count > 0 ? Entry.Line_Count : (object) DBNull.Value,
+            Entry.Nesting_Depth > 0 ? Entry.Nesting_Depth : (object) DBNull.Value
+        );
+
+      }
+
+      Data_Grid_View_Results.DataSource = table;
+
+      try
+      {
+        if ( Data_Grid_View_Results.Columns.Count > 0 )
         {
-            Data_Grid_View_Results.DataSource = null;
-
-            var table = new DataTable ( );
-            table.Columns.Add ( "Kind", typeof ( string ) );
-            table.Columns.Add ( "Name", typeof ( string ) );
-            table.Columns.Add ( "Type", typeof ( string ) );
-            table.Columns.Add ( "Value", typeof ( string ) );
-            table.Columns.Add ( "Access", typeof ( string ) );
-            table.Columns.Add ( "Namespace", typeof ( string ) );
-            table.Columns.Add ( "File", typeof ( string ) );
-            table.Columns.Add ( "Line", typeof ( int ) );
-
-            foreach ( var entry in _Filtered_Entries.Where ( e => e != null ).OrderBy ( e => e.Kind ).ThenBy ( e => e.Name ?? "" ) )
-            {
-                table.Rows.Add (
-                    entry.Kind.ToString ( ),
-                    entry.Kind == Entry_Kind.Method || entry.Kind == Entry_Kind.Constructor
-                        ? ( entry.Signature ?? entry.Name ?? "" )
-                        : ( entry.Name ?? "" ),
-                    entry.Data_Type ?? "",
-                    entry.Value ?? "",
-                    entry.Access_Modifier ?? "",
-                    entry.Namespace ?? "",
-                    Get_Relative_Path ( _Dictionary.Root_Directory, entry.File_Path ) ?? "",
-                    entry.Line_Number
-                );
-            }
-
-            Data_Grid_View_Results.DataSource = table;
-
-            // Set column fill weights for proportional sizing (AutoSizeColumnsMode.Fill is set in designer)
-            try
-            {
-                if ( Data_Grid_View_Results.Columns.Count > 0 )
-                {
-                    Data_Grid_View_Results.Columns [ "Kind" ].FillWeight = 60;
-                    Data_Grid_View_Results.Columns [ "Name" ].FillWeight = 150;
-                    Data_Grid_View_Results.Columns [ "Type" ].FillWeight = 80;
-                    Data_Grid_View_Results.Columns [ "Value" ].FillWeight = 60;
-                    Data_Grid_View_Results.Columns [ "Access" ].FillWeight = 50;
-                    Data_Grid_View_Results.Columns [ "Namespace" ].FillWeight = 100;
-                    Data_Grid_View_Results.Columns [ "File" ].FillWeight = 120;
-                    Data_Grid_View_Results.Columns [ "Line" ].FillWeight = 40;
-                }
-            }
-            catch
-            {
-                // Ignore column sizing errors - AutoSizeColumnsMode.Fill will handle it
-            }
+          Data_Grid_View_Results.Columns [ "Kind" ].FillWeight = 60;
+          Data_Grid_View_Results.Columns [ "Name" ].FillWeight = 140;
+          Data_Grid_View_Results.Columns [ "Type" ].FillWeight = 70;
+          Data_Grid_View_Results.Columns [ "Value" ].FillWeight = 55;
+          Data_Grid_View_Results.Columns [ "Access" ].FillWeight = 45;
+          Data_Grid_View_Results.Columns [ "Namespace" ].FillWeight = 90;
+          Data_Grid_View_Results.Columns [ "File" ].FillWeight = 110;
+          Data_Grid_View_Results.Columns [ "Line" ].FillWeight = 35;
+          Data_Grid_View_Results.Columns [ "Complexity" ].FillWeight = 45;
+          Data_Grid_View_Results.Columns [ "Lines" ].FillWeight = 35;
+          Data_Grid_View_Results.Columns [ "Nesting" ].FillWeight = 35;
         }
+      }
+      catch { }
 
-        private void Update_Summary ( )
+
+      Data_Grid_View_Results.CellFormatting -= Data_Grid_View_Complexity_Cell_Formatting;
+      Data_Grid_View_Results.CellFormatting += Data_Grid_View_Complexity_Cell_Formatting;
+    }
+
+    private void Update_Summary ( )
         {
             if ( _Dictionary.Entries.Count == 0 )
             {
@@ -1535,30 +1609,36 @@ namespace Data_Dictionary_Generator
         {
             var Sb = new StringBuilder ( );
 
-            // Header row
-            Sb.AppendLine ( "Kind,Name,Type,Value,Access,Modifiers,Namespace,File,Line" );
+      // Header row
+      Sb.AppendLine ( "Kind,Name,Type,Value,Access,Modifiers,Namespace,File,Line,Complexity,Lines,Nesting" );
 
-            // Data rows
-            foreach ( var Entry in _Filtered_Entries.Where ( E => E != null ).OrderBy ( E => E.Kind ).ThenBy ( E => E.Name ?? "" ) )
-            {
-                var Name = Entry.Kind == Entry_Kind.Method || Entry.Kind == Entry_Kind.Constructor
-                    ? ( Entry.Signature ?? Entry.Name ?? "" )
-                    : ( Entry.Name ?? "" );
 
-                Sb.AppendLine ( string.Join ( ",",
-                    Escape_Csv ( Entry.Kind.ToString ( ) ),
-                    Escape_Csv ( Name ),
-                    Escape_Csv ( Entry.Data_Type ?? "" ),
-                    Escape_Csv ( Entry.Value ?? "" ),
-                    Escape_Csv ( Entry.Access_Modifier ?? "" ),
-                    Escape_Csv ( Entry.Modifiers ?? "" ),
-                    Escape_Csv ( Entry.Namespace ?? "" ),
-                    Escape_Csv ( Get_Relative_Path ( _Dictionary.Root_Directory, Entry.File_Path ) ?? "" ),
-                    Entry.Line_Number.ToString ( )
-                ) );
-            }
+      // Data rows
+      foreach ( var Entry in _Filtered_Entries.Where ( E => E != null ).OrderBy ( E => E.Kind ).ThenBy ( E => E.Name ?? "" ) )
+      {
+        var Name = Entry.Kind == Entry_Kind.Method || Entry.Kind == Entry_Kind.Constructor
+            ? ( Entry.Signature ?? Entry.Name ?? "" )
+            : ( Entry.Name ?? "" );
 
-            File.WriteAllText ( file_path, Sb.ToString ( ) );
+        var Has_Metrics = Entry.Cyclomatic_Complexity > 0;
+
+        Sb.AppendLine ( string.Join ( ",",
+            Escape_Csv ( Entry.Kind.ToString ( ) ),
+            Escape_Csv ( Name ),
+            Escape_Csv ( Entry.Data_Type ?? "" ),
+            Escape_Csv ( Entry.Value ?? "" ),
+            Escape_Csv ( Entry.Access_Modifier ?? "" ),
+            Escape_Csv ( Entry.Modifiers ?? "" ),
+            Escape_Csv ( Entry.Namespace ?? "" ),
+            Escape_Csv ( Get_Relative_Path ( _Dictionary.Root_Directory, Entry.File_Path ) ?? "" ),
+            Entry.Line_Number.ToString ( ),
+            Has_Metrics ? Entry.Cyclomatic_Complexity.ToString ( ) : "",
+            Has_Metrics ? Entry.Line_Count.ToString ( ) : "",
+            Has_Metrics ? Entry.Nesting_Depth.ToString ( ) : ""
+        ) );
+      }
+
+      File.WriteAllText ( file_path, Sb.ToString ( ) );
         }
 
         private string Escape_Csv ( string value )
@@ -1606,7 +1686,12 @@ namespace Data_Dictionary_Generator
             Sb.AppendLine ( "        .file { color: #666; font-size: 0.9em; }" );
             Sb.AppendLine ( "        .filter-bar { margin-bottom: 15px; }" );
             Sb.AppendLine ( "        .filter-bar input { padding: 8px 12px; width: 300px; border: 1px solid #ddd; border-radius: 4px; }" );
-            Sb.AppendLine ( "    </style>" );
+      Sb.AppendLine ( "        .complexity-simple   { background: #c6efce; color: #276221; font-weight: bold; text-align: center; }" );
+      Sb.AppendLine ( "        .complexity-moderate { background: #ffeb9c; color: #9c6500; font-weight: bold; text-align: center; }" );
+      Sb.AppendLine ( "        .complexity-complex  { background: #ffc784; color: #7b3200; font-weight: bold; text-align: center; }" );
+      Sb.AppendLine ( "        .complexity-verybad  { background: #ff9999; color: #7b0000; font-weight: bold; text-align: center; }" );
+      Sb.AppendLine ( "        .metric-num          { text-align: center; color: #555; }" );
+      Sb.AppendLine ( "    </style>" );
             Sb.AppendLine ( "</head>" );
             Sb.AppendLine ( "<body>" );
             Sb.AppendLine ( $"    <h1>Data Dictionary</h1>" );
@@ -1632,7 +1717,7 @@ namespace Data_Dictionary_Generator
 
             Sb.AppendLine ( "    <table id=\"dataTable\">" );
             Sb.AppendLine ( "        <thead>" );
-            Sb.AppendLine ( "            <tr><th>Kind</th><th>Name</th><th>Type</th><th>Access</th><th>Namespace</th><th>File</th><th>Line</th></tr>" );
+            
             Sb.AppendLine ( "        </thead>" );
             Sb.AppendLine ( "        <tbody>" );
 
@@ -1642,16 +1727,32 @@ namespace Data_Dictionary_Generator
                     ? ( Entry.Signature ?? Entry.Name ?? "" )
                     : ( Entry.Name ?? "" );
 
-                Sb.AppendLine ( $"            <tr>" );
-                Sb.AppendLine ( $"                <td class=\"kind kind-{Entry.Kind}\">{Entry.Kind}</td>" );
-                Sb.AppendLine ( $"                <td class=\"name\">{System.Web.HttpUtility.HtmlEncode ( Name )}</td>" );
-                Sb.AppendLine ( $"                <td>{System.Web.HttpUtility.HtmlEncode ( Entry.Data_Type ?? "" )}</td>" );
-                Sb.AppendLine ( $"                <td>{System.Web.HttpUtility.HtmlEncode ( Entry.Access_Modifier ?? "" )}</td>" );
-                Sb.AppendLine ( $"                <td>{System.Web.HttpUtility.HtmlEncode ( Entry.Namespace ?? "" )}</td>" );
-                Sb.AppendLine ( $"                <td class=\"file\">{System.Web.HttpUtility.HtmlEncode ( Get_Relative_Path ( _Dictionary.Root_Directory, Entry.File_Path ) ?? "" )}</td>" );
-                Sb.AppendLine ( $"                <td>{Entry.Line_Number}</td>" );
-                Sb.AppendLine ( $"            </tr>" );
-            }
+        var Has_Metrics = Entry.Cyclomatic_Complexity > 0;
+        var Complexity_Class = Entry.Cyclomatic_Complexity switch
+        {
+          0 => "",
+          <= 5 => "complexity-simple",
+          <= 10 => "complexity-moderate",
+          <= 20 => "complexity-complex",
+          _ => "complexity-verybad"
+        };
+        var Complexity_Label = Has_Metrics
+    ? $"{Entry.Cyclomatic_Complexity} ({Code_Metrics.Rate_Complexity ( Entry.Cyclomatic_Complexity )})"
+    : "";
+        
+        Sb.AppendLine ( $"            <tr>" );
+        Sb.AppendLine ( $"                <td class=\"kind kind-{Entry.Kind}\">{Entry.Kind}</td>" );
+        Sb.AppendLine ( $"                <td class=\"name\">{System.Web.HttpUtility.HtmlEncode ( Name )}</td>" );
+        Sb.AppendLine ( $"                <td>{System.Web.HttpUtility.HtmlEncode ( Entry.Data_Type ?? "" )}</td>" );
+        Sb.AppendLine ( $"                <td>{System.Web.HttpUtility.HtmlEncode ( Entry.Access_Modifier ?? "" )}</td>" );
+        Sb.AppendLine ( $"                <td>{System.Web.HttpUtility.HtmlEncode ( Entry.Namespace ?? "" )}</td>" );
+        Sb.AppendLine ( $"                <td class=\"file\">{System.Web.HttpUtility.HtmlEncode ( Get_Relative_Path ( _Dictionary.Root_Directory, Entry.File_Path ) ?? "" )}</td>" );
+        Sb.AppendLine ( $"                <td class=\"metric-num\">{Entry.Line_Number}</td>" );
+        Sb.AppendLine ( $"                <td class=\"{Complexity_Class}\">{Complexity_Label}</td>" );
+        Sb.AppendLine ( $"                <td class=\"metric-num\">{( Has_Metrics ? Entry.Line_Count.ToString ( ) : "" )}</td>" );
+        Sb.AppendLine ( $"                <td class=\"metric-num\">{( Has_Metrics ? Entry.Nesting_Depth.ToString ( ) : "" )}</td>" );
+        Sb.AppendLine ( $"            </tr>" );
+      }
 
             Sb.AppendLine ( "        </tbody>" );
             Sb.AppendLine ( "    </table>" );
@@ -1875,7 +1976,19 @@ namespace Data_Dictionary_Generator
             var Index = treeViewImageList.Images.IndexOfKey ( key );
             return Index >= 0 ? Index : 0;
         }
+
+    private Color Get_Complexity_Color ( int Score )
+    {
+      return Score switch
+      {
+        0 => Color.Empty,          // not a method / not calculated
+        <= 5 => Color.FromArgb ( 198, 239, 206 ),  // green
+        <= 10 => Color.FromArgb ( 255, 235, 156 ),  // yellow
+        <= 20 => Color.FromArgb ( 255, 199, 132 ),  // orange
+        _ => Color.FromArgb ( 255, 153, 153 )   // red
+      };
     }
+  }
 
     /// <summary>
     /// Serializable display settings for persistence.

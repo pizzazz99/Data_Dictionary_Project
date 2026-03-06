@@ -1,4 +1,4 @@
-﻿/*
+/*
  * =============================================================================
  * DATA DICTIONARY GENERATOR - Data_Dictionary.cs
  * =============================================================================
@@ -226,11 +226,78 @@ namespace Data_Dictionary_Generator
     }
   }
 
-  /// <summary>
-  /// Represents a single entry in the data dictionary.
-  /// </summary>
+
+
+  public static class Code_Metrics
+  {
+    // Count decision points for cyclomatic complexity
+    static readonly Regex Decision_Pattern = new Regex (
+        @"\b(if|else|for|foreach|while|case|catch|&&|\|\||\?)\b",
+        RegexOptions.Multiline );
+
+    public static int Get_Cyclomatic_Complexity ( string Method_Body )
+    {
+      return 1 + Decision_Pattern.Matches ( Method_Body ).Count;
+    }
+
+    public static int Get_Nesting_Depth ( string Method_Body )
+    {
+      int Max_Depth = 0;
+      int Current = 0;
+      foreach ( char C in Method_Body )
+      {
+        if ( C == '{' )
+        {
+          Current++;
+          Max_Depth = Math.Max ( Max_Depth, Current );
+        }
+        if ( C == '}' )
+          Current--;
+      }
+      return Max_Depth;
+    }
+
+    public static int Get_Line_Count ( string Content, int Start_Line, int End_Line )
+    {
+      return End_Line - Start_Line + 1;
+    }
+
+    // Complexity rating
+    public static string Rate_Complexity ( int Score ) => Score switch
+    {
+      <= 5 => "Simple",
+      <= 10 => "Moderate",
+      <= 20 => "Complex",
+      _ => "Very Complex — refactor"
+    };
+  }
+
+
+
+
   public class Data_Dictionary_Entry
   {
+
+    public int Line_Count
+    {
+      get; set;
+    }   // method/class length
+    public int Parameter_Count
+    {
+      get; set;
+    }   // already have Parameters list
+    public int Cyclomatic_Complexity
+    {
+      get; set;
+    } // decision points
+    public int Nesting_Depth
+    {
+      get; set;
+    }   // max brace depth
+    public int Member_Count
+    {
+      get; set;
+    }   // for classes/structs
     public string Name { get; set; } = string.Empty;
     public Entry_Kind Kind
     {
@@ -295,6 +362,89 @@ namespace Data_Dictionary_Generator
   /// </summary>
   public class Data_Dictionary
   {
+
+    /// <summary>
+    /// Extracts the body of a method/function starting from a given position.
+    /// Returns the content between the opening and closing braces.
+    /// </summary>
+    private string? Extract_Body ( string Content, int Match_Index )
+    {
+      // Find the opening brace
+      int Brace_Start = Content.IndexOf ( '{', Match_Index );
+      if ( Brace_Start < 0 )
+        return null;
+
+      // Make sure we didn't jump past the next method signature
+      int Next_Semicolon = Content.IndexOf ( ';', Match_Index );
+      if ( Next_Semicolon >= 0 && Next_Semicolon < Brace_Start )
+        return null;  // abstract or interface method — no body
+
+      // Walk forward counting braces
+      int Depth = 1;
+      int Pos = Brace_Start + 1;
+
+      while ( Pos < Content.Length && Depth > 0 )
+      {
+        char C = Content [ Pos ];
+
+        // Skip string literals
+        if ( C == '"' )
+        {
+          Pos++;
+          while ( Pos < Content.Length && Content [ Pos ] != '"' )
+          {
+            if ( Content [ Pos ] == '\\' )
+              Pos++;  // skip escape
+            Pos++;
+          }
+        }
+        // Skip char literals
+        else if ( C == '\'' )
+        {
+          Pos++;
+          while ( Pos < Content.Length && Content [ Pos ] != '\'' )
+          {
+            if ( Content [ Pos ] == '\\' )
+              Pos++;
+            Pos++;
+          }
+        }
+        // Skip single-line comments
+        else if ( C == '/' && Pos + 1 < Content.Length && Content [ Pos + 1 ] == '/' )
+        {
+          while ( Pos < Content.Length && Content [ Pos ] != '\n' )
+            Pos++;
+        }
+        // Skip block comments
+        else if ( C == '/' && Pos + 1 < Content.Length && Content [ Pos + 1 ] == '*' )
+        {
+          Pos += 2;
+          while ( Pos + 1 < Content.Length &&
+                  !( Content [ Pos ] == '*' && Content [ Pos + 1 ] == '/' ) )
+            Pos++;
+          Pos++;  // skip closing /
+        }
+        else if ( C == '{' )
+          Depth++;
+        else if ( C == '}' )
+          Depth--;
+
+        Pos++;
+      }
+
+      if ( Depth != 0 )
+        return null;  // unmatched braces
+
+      return Content.Substring ( Brace_Start + 1, Pos - Brace_Start - 2 );
+    }
+
+    /// <summary>
+    /// Counts lines in a body string.
+    /// </summary>
+    private int Count_Lines ( string Body )
+    {
+      return Body.Split ( '\n' ).Length;
+    }
 
 
     // Parse classes
@@ -566,11 +716,9 @@ namespace Data_Dictionary_Generator
     /// </summary>
     private void Parse_CSharp ( string File_Path, string Content, string [ ] Lines )
     {
-      // Parse namespaces and build a map of position ranges to namespace names
       var Namespace_Ranges = Parse_Namespace_Ranges ( Content );
 
-
-
+      // ── Classes ───────────────────────────────────────────────
       foreach ( Match Match in Class_Pattern.Matches ( Content ) )
       {
         var Line_Number = Get_Line_Number ( Content, Match.Index );
@@ -585,10 +733,13 @@ namespace Data_Dictionary_Generator
           Access_Modifier = Match.Groups [ "access" ].Value,
           Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index )
         };
+        var Body = Extract_Body ( Content, Match.Index );
+        if ( Body != null )
+          Entry.Line_Count = Count_Lines ( Body );
         _Entries.Add ( Entry );
       }
 
-
+      // ── Structs ───────────────────────────────────────────────
       foreach ( Match Match in Structure_Pattern_1.Matches ( Content ) )
       {
         var Line_Number = Get_Line_Number ( Content, Match.Index );
@@ -606,8 +757,7 @@ namespace Data_Dictionary_Generator
         _Entries.Add ( Entry );
       }
 
-
-
+      // ── Interfaces ────────────────────────────────────────────
       foreach ( Match Match in Interface_Pattern.Matches ( Content ) )
       {
         var Line_Number = Get_Line_Number ( Content, Match.Index );
@@ -625,7 +775,7 @@ namespace Data_Dictionary_Generator
         _Entries.Add ( Entry );
       }
 
-
+      // ── Enums ─────────────────────────────────────────────────
       foreach ( Match Match in Enumeration_Pattern.Matches ( Content ) )
       {
         var Line_Number = Get_Line_Number ( Content, Match.Index );
@@ -641,12 +791,8 @@ namespace Data_Dictionary_Generator
           Access_Modifier = Match.Groups [ "access" ].Value,
           Namespace = Current_Namespace
         };
-
-        // Parse enum members
-        var Body = Match.Groups [ "body" ].Value;
-
-
-        foreach ( Match Member_Match in Member_Pattern_1.Matches ( Body ) )
+        var Enum_Body = Match.Groups [ "body" ].Value;
+        foreach ( Match Member_Match in Member_Pattern_1.Matches ( Enum_Body ) )
         {
           if ( !string.IsNullOrWhiteSpace ( Member_Match.Groups [ "name" ].Value ) )
           {
@@ -665,12 +811,10 @@ namespace Data_Dictionary_Generator
             _Entries.Add ( Member_Entry );
           }
         }
-
         _Entries.Add ( Enum_Entry );
       }
 
-
-
+      // ── Constants ─────────────────────────────────────────────
       foreach ( Match Match in Constant_Pattern.Matches ( Content ) )
       {
         var Line_Number = Get_Line_Number ( Content, Match.Index );
@@ -689,8 +833,7 @@ namespace Data_Dictionary_Generator
         _Entries.Add ( Entry );
       }
 
-
-
+      // ── Static Readonly ───────────────────────────────────────
       foreach ( Match Match in Static_Readonly_Pattern.Matches ( Content ) )
       {
         var Line_Number = Get_Line_Number ( Content, Match.Index );
@@ -710,7 +853,7 @@ namespace Data_Dictionary_Generator
         _Entries.Add ( Entry );
       }
 
-
+      // ── Fields ────────────────────────────────────────────────
       foreach ( Match Match in Field_Pattern.Matches ( Content ) )
       {
         var Line_Number = Get_Line_Number ( Content, Match.Index );
@@ -729,16 +872,12 @@ namespace Data_Dictionary_Generator
         _Entries.Add ( Entry );
       }
 
-
-
+      // ── Properties ────────────────────────────────────────────
       foreach ( Match Match in Property_Pattern.Matches ( Content ) )
       {
-        // Skip if it looks like a method (has parentheses before the brace)
         var Before_Match = Content.Substring ( Math.Max ( 0, Match.Index - 50 ), Math.Min ( 50, Match.Index ) );
-
         if ( Before_Match.Contains ( "(" ) )
           continue;
-
         var Line_Number = Get_Line_Number ( Content, Match.Index );
         var Entry = new Data_Dictionary_Entry
         {
@@ -754,21 +893,18 @@ namespace Data_Dictionary_Generator
         _Entries.Add ( Entry );
       }
 
-
-
+      // ── Methods ───────────────────────────────────────────────
       foreach ( Match Match in Methods_Pattern.Matches ( Content ) )
       {
         var Method_Name = Match.Groups [ "name" ].Value;
         var Return_Type = Match.Groups [ "return" ].Value.Trim ( );
 
-        // Skip if it's a property getter/setter, constructor, or known keywords
         if ( Method_Name == "get" || Method_Name == "set" || Method_Name == "add" || Method_Name == "remove" )
           continue;
         if ( Return_Type == "class" || Return_Type == "struct" || Return_Type == "interface" || Return_Type == "enum" )
           continue;
         if ( Return_Type == "namespace" || Return_Type == "using" )
           continue;
-        // Skip if return type has no alphanumeric characters (likely captured from comments)
         if ( !Return_Type.Any ( Ch => char.IsLetterOrDigit ( Ch ) ) )
           continue;
 
@@ -786,30 +922,21 @@ namespace Data_Dictionary_Generator
           Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index ),
           Parameters = Parse_Parameters ( Match.Groups [ "params" ].Value )
         };
+        var Body = Extract_Body ( Content, Match.Index );
+        if ( Body != null )
+        {
+          Entry.Line_Count = Count_Lines ( Body );
+          Entry.Cyclomatic_Complexity = Code_Metrics.Get_Cyclomatic_Complexity ( Body );
+          Entry.Nesting_Depth = Code_Metrics.Get_Nesting_Depth ( Body );
+        }
         _Entries.Add ( Entry );
       }
 
-
-
+      // ── Constructors ──────────────────────────────────────────
       foreach ( Match Match in Constructor_Pattern.Matches ( Content ) )
       {
         var Ctor_Name = Match.Groups [ "name" ].Value;
-
-        // Verify it's a constructor by checking if the name matches a class name in this file
-        // For simplicity, we'll check if the name starts with uppercase and there's no return type
-
         var Before_Match = Content.Substring ( Math.Max ( 0, Match.Index - 100 ), Math.Min ( 100, Match.Index ) );
-
-
-        // Skip if this looks like a method (has a return type before access modifier pattern)
-        if ( Regex.IsMatch ( Before_Match, @"\w+\s*$" ) )
-        {
-          // Check if it's actually a class definition
-          if ( !Before_Match.Contains ( "class " + Ctor_Name ) && !Before_Match.Contains ( "class\n" ) )
-          {
-            // Might be a method, but let's include it as constructor if name matches common patterns
-          }
-        }
 
         var Line_Number = Get_Line_Number ( Content, Match.Index );
         var Entry = new Data_Dictionary_Entry
@@ -825,11 +952,17 @@ namespace Data_Dictionary_Generator
           Namespace = Get_Namespace_At_Position ( Namespace_Ranges, Match.Index ),
           Parameters = Parse_Parameters ( Match.Groups [ "params" ].Value )
         };
+        var Body = Extract_Body ( Content, Match.Index );
+        if ( Body != null )
+        {
+          Entry.Line_Count = Count_Lines ( Body );
+          Entry.Cyclomatic_Complexity = Code_Metrics.Get_Cyclomatic_Complexity ( Body );
+          Entry.Nesting_Depth = Code_Metrics.Get_Nesting_Depth ( Body );
+        }
         _Entries.Add ( Entry );
       }
 
-
-
+      // ── Events ────────────────────────────────────────────────
       foreach ( Match Match in Event_Pattern.Matches ( Content ) )
       {
         var Line_Number = Get_Line_Number ( Content, Match.Index );
@@ -847,8 +980,7 @@ namespace Data_Dictionary_Generator
         _Entries.Add ( Entry );
       }
 
-
-
+      // ── Delegates ─────────────────────────────────────────────
       foreach ( Match Match in Delegate_Pattern.Matches ( Content ) )
       {
         var Line_Number = Get_Line_Number ( Content, Match.Index );
@@ -1098,23 +1230,19 @@ namespace Data_Dictionary_Generator
       }
 
 
-
       foreach ( Match Match in Function_Pattern.Matches ( Content ) )
       {
         var Func_Name = Match.Groups [ "name" ].Value;
         var Return_Type = Match.Groups [ "return" ].Value.Trim ( );
 
-        // Clean up return type - strip leading asterisks/whitespace from comment separators
         Return_Type = Regex.Replace ( Return_Type, @"^[\s\*]+(?=\w)", "" ).Trim ( );
 
-        // Skip if it's a control structure or keyword
         if ( Func_Name == "if" || Func_Name == "while" || Func_Name == "for" || Func_Name == "switch" )
           continue;
         if ( Return_Type == "struct" || Return_Type == "enum" || Return_Type == "typedef" )
           continue;
         if ( Return_Type.Contains ( "#" ) )
           continue;
-        // Skip if return type has no alphanumeric characters (likely captured from comments)
         if ( !Return_Type.Any ( Ch => char.IsLetterOrDigit ( Ch ) ) )
           continue;
 
@@ -1129,9 +1257,20 @@ namespace Data_Dictionary_Generator
           Line_Number = Line_Number,
           Parameters = Parse_C_Parameters ( Match.Groups [ "params" ].Value )
         };
+
+        var Body = Extract_Body ( Content, Match.Index );
+        if ( Body != null )
+        {
+          Entry.Line_Count = Count_Lines ( Body );
+          Entry.Cyclomatic_Complexity = Code_Metrics.Get_Cyclomatic_Complexity ( Body );
+          Entry.Nesting_Depth = Code_Metrics.Get_Nesting_Depth ( Body );
+        }
+
         _Entries.Add ( Entry );
       }
     }
+ 
+
 
     /// <summary>
     /// Parses C/C++ function parameters.
@@ -1538,6 +1677,36 @@ namespace Data_Dictionary_Generator
       }
 
       Lines.Add ( "=".PadRight ( 70, '=' ) );
+
+      // Top 10 most complex methods
+      var Complex_Methods = _Entries
+          .Where ( E => E.Kind == Entry_Kind.Method )
+          .OrderByDescending ( E => E.Cyclomatic_Complexity )
+          .Take ( 10 );
+
+      Lines.Add ( " TOP 10 COMPLEX METHODS:" );
+      foreach ( var M in Complex_Methods )
+        Lines.Add ( $"   {M.Name,-40} complexity={M.Cyclomatic_Complexity}  {Code_Metrics.Rate_Complexity ( M.Cyclomatic_Complexity )}" );
+
+      // Top 10 longest methods
+      var Long_Methods = _Entries
+          .Where ( E => E.Kind == Entry_Kind.Method )
+          .OrderByDescending ( E => E.Line_Count )
+          .Take ( 10 );
+
+      Lines.Add ( " TOP 10 LONGEST METHODS:" );
+      foreach ( var M in Long_Methods )
+        Lines.Add ( $"   {M.Name,-40} lines={M.Line_Count}" );
+
+      // Methods with too many parameters
+      var Param_Heavy = _Entries
+          .Where ( E => E.Kind == Entry_Kind.Method && E.Parameter_Count > 4 )
+          .OrderByDescending ( E => E.Parameter_Count );
+
+      Lines.Add ( " METHODS WITH 5+ PARAMETERS:" );
+      foreach ( var M in Param_Heavy )
+        Lines.Add ( $"   {M.Name,-40} params={M.Parameter_Count}" );
+
 
       return string.Join ( Environment.NewLine, Lines );
     }

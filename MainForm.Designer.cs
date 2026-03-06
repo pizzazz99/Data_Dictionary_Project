@@ -29,6 +29,8 @@ namespace Data_Dictionary_Generator
     private void InitializeComponent ( )
     {
       components = new System.ComponentModel.Container ( );
+      Check_Complexity_Filter = new CheckBox ( );
+      Numeric_Min_Complexity = new NumericUpDown ( );
       menuStrip1 = new MenuStrip ( );
       fileToolStripMenuItem = new ToolStripMenuItem ( );
       openDirectoryToolStripMenuItem = new ToolStripMenuItem ( );
@@ -115,6 +117,7 @@ namespace Data_Dictionary_Generator
       menuStrip1.SuspendLayout ( );
       statusStrip1.SuspendLayout ( );
       ( (System.ComponentModel.ISupportInitialize) splitContainer1 ).BeginInit ( );
+      ( (System.ComponentModel.ISupportInitialize) Numeric_Min_Complexity ).BeginInit ( );
       splitContainer1.Panel1.SuspendLayout ( );
       splitContainer1.Panel2.SuspendLayout ( );
       splitContainer1.SuspendLayout ( );
@@ -455,15 +458,35 @@ namespace Data_Dictionary_Generator
       groupBoxSearch.Controls.Add ( Check_CaseSensitive );
       groupBoxSearch.Controls.Add ( txtSearch );
       groupBoxSearch.Controls.Add ( lblSearch );
+      groupBoxSearch.Controls.Add ( Check_Complexity_Filter );
+      groupBoxSearch.Controls.Add ( Numeric_Min_Complexity );
       groupBoxSearch.Dock = DockStyle.Top;
       groupBoxSearch.Location = new Point ( 6, 612 );
       groupBoxSearch.Margin = new Padding ( 4, 3, 4, 3 );
       groupBoxSearch.Name = "groupBoxSearch";
       groupBoxSearch.Padding = new Padding ( 9 );
-      groupBoxSearch.Size = new Size ( 361, 134 );
+      groupBoxSearch.Size = new Size ( 361, 168 );
       groupBoxSearch.TabIndex = 3;
       groupBoxSearch.TabStop = false;
       groupBoxSearch.Text = "Search";
+
+      // Check_Complexity_Filter
+      Check_Complexity_Filter.AutoSize = true;
+      Check_Complexity_Filter.Location = new Point ( 15, 133 );
+      Check_Complexity_Filter.Name = "Check_Complexity_Filter";
+      Check_Complexity_Filter.TabIndex = 5;
+      Check_Complexity_Filter.Text = "Min Complexity:";
+      Check_Complexity_Filter.UseVisualStyleBackColor = true;
+      Check_Complexity_Filter.CheckedChanged += Check_Complexity_Filter_Changed;
+
+      // Numeric_Min_Complexity
+      Numeric_Min_Complexity.Location = new Point ( 120, 131 );
+      Numeric_Min_Complexity.Minimum = 1;
+      Numeric_Min_Complexity.Maximum = 100;
+      Numeric_Min_Complexity.Value = 10;
+      Numeric_Min_Complexity.Width = 60;
+      Numeric_Min_Complexity.TabIndex = 6;
+      Numeric_Min_Complexity.ValueChanged += Numeric_Min_Complexity_Changed;
       // 
       // Button_ClearSearch
       // 
@@ -889,6 +912,50 @@ namespace Data_Dictionary_Generator
       saveFileDialog1.DefaultExt = "json";
       saveFileDialog1.Filter = "JSON files (*.json)|*.json|Text files (*.txt)|*.txt|All files (*.*)|*.*";
       saveFileDialog1.Title = "Export Data Dictionary";
+
+
+      // groupBoxSearch
+      groupBoxSearch.Controls.Add ( Button_ClearSearch );
+      groupBoxSearch.Controls.Add ( Button_Search );
+      groupBoxSearch.Controls.Add ( Check_CaseSensitive );
+      groupBoxSearch.Controls.Add ( txtSearch );
+      groupBoxSearch.Controls.Add ( lblSearch );
+      groupBoxSearch.Controls.Add ( Check_Complexity_Filter );
+      
+      groupBoxSearch.Controls.Add ( Numeric_Min_Complexity );
+      groupBoxSearch.Dock = DockStyle.Top;
+      groupBoxSearch.Location = new Point ( 6, 612 );
+      groupBoxSearch.Margin = new Padding ( 4, 3, 4, 3 );
+      groupBoxSearch.Name = "groupBoxSearch";
+      groupBoxSearch.Padding = new Padding ( 9 );
+      groupBoxSearch.Size = new Size ( 361, 168 );  // taller to fit new controls
+      groupBoxSearch.TabIndex = 3;
+      groupBoxSearch.TabStop = false;
+      groupBoxSearch.Text = "Search";
+
+      // Check_Complexity_Filter
+      Check_Complexity_Filter = new CheckBox ( );
+      Check_Complexity_Filter.AutoSize = true;
+      Check_Complexity_Filter.Location = new Point ( 15, 133 );
+      Check_Complexity_Filter.Name = "Check_Complexity_Filter";
+      Check_Complexity_Filter.Size = new Size ( 130, 19 );
+      Check_Complexity_Filter.TabIndex = 5;
+      Check_Complexity_Filter.Text = "Min Complexity:";
+      Check_Complexity_Filter.UseVisualStyleBackColor = true;
+      Check_Complexity_Filter.CheckedChanged += Check_Complexity_Filter_Changed;
+
+    
+
+      // Numeric_Min_Complexity
+      Numeric_Min_Complexity = new NumericUpDown ( );
+      Numeric_Min_Complexity.Location = new Point ( 155, 131 );
+      Numeric_Min_Complexity.Minimum = 1;
+      Numeric_Min_Complexity.Maximum = 100;
+      Numeric_Min_Complexity.Value = 10;
+      Numeric_Min_Complexity.Width = 60;
+      Numeric_Min_Complexity.TabIndex = 6;
+      Numeric_Min_Complexity.ValueChanged += Numeric_Min_Complexity_Changed;
+
       // 
       // MainForm
       // 
@@ -913,6 +980,7 @@ namespace Data_Dictionary_Generator
       splitContainer1.Panel1.ResumeLayout ( false );
       splitContainer1.Panel2.ResumeLayout ( false );
       ( (System.ComponentModel.ISupportInitialize) splitContainer1 ).EndInit ( );
+      ( (System.ComponentModel.ISupportInitialize) Numeric_Min_Complexity ).EndInit ( );
       splitContainer1.ResumeLayout ( false );
       panelLeft.ResumeLayout ( false );
       groupBoxSearch.ResumeLayout ( false );
@@ -1041,5 +1109,10 @@ namespace Data_Dictionary_Generator
 
         // Tree View ImageList
         private System.Windows.Forms.ImageList treeViewImageList;
-    }
+
+    private System.Windows.Forms.NumericUpDown Numeric_Min_Complexity;
+    
+    private System.Windows.Forms.CheckBox Check_Complexity_Filter;
+
+  }
 }

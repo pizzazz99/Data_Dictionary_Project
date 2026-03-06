@@ -1,680 +1,495 @@
-<!-- @format -->
-
 # Data Dictionary Generator
 
-A powerful Windows desktop application for scanning and cataloging source code elements from C#, C, and C++ projects. Generate comprehensive data dictionaries that document all classes, structs, enums, constants, methods, properties, and more.
+> A Windows desktop tool that scans C#, C, and C++ source code and produces a
+> comprehensive, searchable, filterable, and exportable **data dictionary** of
+> every significant code element in your codebase — complete with cyclomatic
+> complexity metrics and colour-coded severity indicators.
+
+---
 
 ## Table of Contents
 
 - [Overview](#overview)
 - [Features](#features)
-- [Supported Languages and Elements](#supported-languages-and-elements)
-- [Requirements](#requirements)
-- [Building the Project](#building-the-project)
+- [Screenshots / UI Layout](#screenshots--ui-layout)
+- [Supported Languages & Elements](#supported-languages--elements)
+- [Complexity Metrics](#complexity-metrics)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Building](#building)
+  - [Running](#running)
 - [Usage Guide](#usage-guide)
-  - [GUI Application](#gui-application)
-  - [Programmatic API](#programmatic-api)
-- [File Filters](#file-filters)
-- [Search and Filtering](#search-and-filtering)
-- [Export Options](#export-options)
-- [Settings and Preferences](#settings-and-preferences)
-- [Architecture Overview](#architecture-overview)
+  - [1. Select a Directory](#1-select-a-directory)
+  - [2. Choose File Types](#2-choose-file-types)
+  - [3. Scan](#3-scan)
+  - [4. Browse Results](#4-browse-results)
+  - [5. Filter & Search](#5-filter--search)
+  - [6. Open Source Files](#6-open-source-files)
+  - [7. Export](#7-export)
+  - [8. Compare Scans](#8-compare-scans)
+- [Export Formats](#export-formats)
+- [Scan Comparison](#scan-comparison)
+- [Display Customisation](#display-customisation)
+- [Settings Persistence](#settings-persistence)
 - [Project Structure](#project-structure)
+- [Key Classes & Responsibilities](#key-classes--responsibilities)
+- [Complexity Colour Scale](#complexity-colour-scale)
+- [Keyboard Shortcuts & Tips](#keyboard-shortcuts--tips)
+- [Known Limitations](#known-limitations)
 - [License](#license)
 
 ---
 
 ## Overview
 
-Data Dictionary Generator is a .NET 9.0 WinForms application designed to help developers, architects, and technical writers understand and document codebases. It recursively scans source directories, parses source files using regex-based analysis, and extracts structured information about all code elements.
+Data Dictionary Generator solves a practical problem faced by developers working
+on large or legacy codebases: **"What is in this project, and where is it?"**
 
-The tool is particularly useful for:
-
-- **Code Documentation**: Automatically generate documentation of all data types and members
-- **Codebase Analysis**: Understand the structure and organization of unfamiliar codebases
-- **Refactoring Planning**: Identify all constants, enums, and data structures before major refactoring
-- **API Discovery**: Find all public classes, methods, and properties in a library
-- **Cross-Language Projects**: Analyze mixed C#/C/C++ codebases in a single scan
+Rather than manually grepping through files or relying on IDE symbol search, this
+tool performs a full directory scan and presents every class, method, property,
+constant, enum, field, struct, interface, delegate, event, typedef, and `#define`
+in a unified, cross-file view — alongside code quality metrics.
 
 ---
 
 ## Features
 
-### Core Functionality
-
-- **Multi-Language Support**: Parses C# (.cs), C (.c, .h), and C++ (.cpp, .hpp) source files
-- **Recursive Directory Scanning**: Automatically traverses subdirectories with configurable exclusion patterns
-- **Namespace-Aware**: Properly tracks C# namespaces (both block-scoped and file-scoped)
-- **Member Extraction**: Captures enum members, struct fields, method parameters with full details
-
-### User Interface
-
-- **Tree View**: Hierarchical display organized by file, namespace, and entry type with color-coded icons
-- **Grid View**: Sortable table with all entry details, tooltips with full method signatures
-- **Summary View**: Text-based statistical overview of the scanned codebase
-- **Color Legend**: Visual guide mapping each entry kind to its tree view icon color
-- **Context Menus**: Right-click to copy names, file paths, or open files in your editor
-
-### Navigation
-
-- **Double-Click to Open**: Jump directly to source code locations in VS Code or your default editor
-- **Regex Search**: Powerful pattern matching to find specific elements by name
-- **Kind Filtering**: Show/hide specific entry types (classes, methods, constants, etc.)
-- **Case-Sensitive Search**: Optional case sensitivity for precise matching
-
-### Export and Persistence
-
-- **JSON Export**: Full data dictionary export with hierarchical structure
-- **CSV Export**: Comma-separated values for spreadsheet analysis
-- **HTML Export**: Styled, interactive HTML page with live filtering
-- **Summary Export**: Text-based report suitable for documentation
-- **Settings Persistence**: Save and restore display preferences (fonts, colors)
-- **Auto-Save**: Optionally save settings on application exit
-
-### Scan Comparison
-
-- **Save Scan**: Save the current scan results as a JSON baseline
-- **Load & Compare**: Load a previously saved scan and compare it against the current scan
-- **Diff Report**: View added and removed entries between two scans in a dedicated results window
-
-### Customization
-
-- **Font Selection**: Customize fonts for Tree View, Grid View, and Summary
-- **Color Themes**: Set foreground and background colors for each view
-- **Configurable Filters**: Include/exclude patterns for file types and directories
+| Category | Details |
+|---|---|
+| **Language support** | C# (`.cs`), C (`.c`), C++ (`.cpp`), Headers (`.h`, `.hpp`) |
+| **Element detection** | 16 distinct entry kinds (see table below) |
+| **Code metrics** | Cyclomatic complexity, line count, max nesting depth per method |
+| **Tree view** | Hierarchical: File → Namespace → Kind → Entry → Members |
+| **Grid view** | Flat, sortable, all fields in one table, colour-coded complexity |
+| **Summary panel** | Plain-text counts and breakdown, copyable / exportable |
+| **Kind filter** | Multi-select checklist — show/hide any combination of entry types |
+| **Search** | Regex or plain-text, optional case-sensitivity, matches name and FQN |
+| **Complexity filter** | Minimum complexity threshold slider to surface problematic methods |
+| **Export** | JSON, CSV, HTML (self-contained with live filter), plain-text summary |
+| **Scan comparison** | Diff any two saved JSON scans to track Added / Removed entries |
+| **Open in editor** | Double-click any entry to open the source file at the exact line in VS Code (or system default) |
+| **Display settings** | Per-panel font, foreground, and background colour, persisted to disk |
+| **Auto-save** | Optionally save all settings and last directory on exit |
 
 ---
 
-## Supported Languages and Elements
+## Screenshots / UI Layout
 
-### C# Elements
-
-| Element Type    | Description                              | Example                                       |
-| --------------- | ---------------------------------------- | --------------------------------------------- |
-| **Class**       | Class declarations                       | `public class MyClass`                        |
-| **Struct**      | Struct declarations (including readonly) | `public readonly struct Point`                |
-| **Interface**   | Interface declarations                   | `public interface IMyInterface`               |
-| **Enum**        | Enum declarations with base type         | `public enum Status : byte`                   |
-| **Enum Member** | Individual enum values                   | `Active = 1`                                  |
-| **Constant**    | `const` declarations                     | `public const int MaxSize = 100`              |
-| **Field**       | Private backing fields                   | `private int _count`                          |
-| **Property**    | Property declarations                    | `public string Name { get; set; }`            |
-| **Method**      | Method declarations with parameters      | `public void Process(int id)`                 |
-| **Constructor** | Constructor declarations                 | `public MyClass(string name)`                 |
-| **Event**       | Event declarations                       | `public event EventHandler Changed`           |
-| **Delegate**    | Delegate declarations                    | `public delegate void Handler(object sender)` |
-
-### C/C++ Elements
-
-| Element Type    | Description                            | Example                            |
-| --------------- | -------------------------------------- | ---------------------------------- |
-| **Struct**      | Struct definitions (including typedef) | `typedef struct { int x; } Point;` |
-| **Enum**        | Enum definitions                       | `enum Status { OK, ERROR };`       |
-| **Enum Member** | Individual enum values                 | `OK = 0`                           |
-| **Constant**    | `const` variable declarations          | `const int MAX_SIZE = 100;`        |
-| **Define**      | `#define` macro constants              | `#define BUFFER_SIZE 1024`         |
-| **Typedef**     | Type alias definitions                 | `typedef unsigned int uint32;`     |
-| **Method**      | Function definitions                   | `int calculate(int x, int y)`      |
-| **Field**       | Struct member fields                   | `int width;`                       |
-
----
-
-## Requirements
-
-- **Operating System**: Windows 7 or later
-- **Runtime**: .NET 9.0 Runtime (Windows Desktop)
-- **Development**: Visual Studio 2022 or later (for building from source)
-
----
-
-## Building the Project
-
-### Using Visual Studio
-
-1. Open `Data_Dictionary_Generator.csproj` in Visual Studio 2022
-2. Select **Build** > **Build Solution** (or press `Ctrl+Shift+B`)
-3. Run the application with **Debug** > **Start Debugging** (or press `F5`)
-
-### Using .NET CLI
-
-```bash
-# Navigate to the project directory
-cd Data_Dictionary_Generator
-
-# Restore dependencies
-dotnet restore
-
-# Build the project
-dotnet build
-
-# Run the application
-dotnet run
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│  Menu Bar:  File | View | Options                                        │
+├──────────────────────────────────────────────────────────────────────────┤
+│  Root Directory: [___________________________]  [Browse]  [Scan]         │
+│  File Types: [✓] C#   [✓] C/C++   [✓] Headers   Include: *.cs, *.cpp…  │
+│  Exclude patterns: [bin, obj, .git]                                      │
+├─────────────────────────────┬────────────────────────────────────────────┤
+│  Tree View                  │  Grid View (sortable columns)              │
+│                             │  Kind | Name | Type | Value | Access | … │
+│  📄 MyProject/Foo.cs        │  ──────────────────────────────────────── │
+│    namespace App            │  Class   | Foo       | …  |   | public |  │
+│      [Class] Foo            │  Method  | Bar(…)    | …  |   | public |  │
+│        [Method] Bar(…)      │  Field   | _count    | int|   | private|  │
+│        [Field]  _count      │  …                                        │
+│  📄 MyProject/Baz.h         ├────────────────────────────────────────────┤
+│    …                        │  Summary Panel (plain text)                │
+│                             │  Total entries: 412                        │
+│  Colour Legend              │  Classes: 24 | Methods: 187 | …           │
+├─────────────────────────────┴────────────────────────────────────────────┤
+│  Kind Filter: [✓]Class [✓]Method [✓]Field … [Select All] [Clear All]   │
+│  Search: [______________] [Search] [Clear]  [✓]Case sensitive           │
+│  [✓] Min Complexity: [10 ▲▼]                                            │
+├──────────────────────────────────────────────────────────────────────────┤
+│  Status bar:  Scan complete. 412 entries in 38 files.   Total: 412 | …  │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Creating a Release Build
+---
+
+## Supported Languages & Elements
+
+### C# (`.cs`)
+
+| Kind | Example |
+|---|---|
+| `Class` | `public class MyService` |
+| `Struct` | `public struct Vector3` |
+| `Interface` | `public interface IRepository<T>` |
+| `Enum` | `public enum Status` |
+| `Enum_Member` | `Active, Inactive` (children of an Enum) |
+| `Constant` | `public const int MaxRetries = 3;` |
+| `Field` | `private int _count;` |
+| `Property` | `public string Name { get; set; }` |
+| `Method` | `public void ProcessData(…)` |
+| `Constructor` | `public MyService(ILogger logger)` |
+| `Event` | `public event EventHandler DataChanged;` |
+| `Delegate` | `public delegate void Callback(int result);` |
+
+### C / C++ (`.c`, `.cpp`, `.h`, `.hpp`)
+
+| Kind | Example |
+|---|---|
+| `Struct` | `typedef struct { … } Point;` |
+| `Enum` | `enum Color { Red, Green, Blue };` |
+| `Typedef` | `typedef unsigned int uint32_t;` |
+| `Define` | `#define MAX_BUFFER 4096` |
+| `Constant` | `const int TIMEOUT = 30;` |
+| `Function` | `int calculate_score(Player* p, int level)` |
+
+---
+
+## Complexity Metrics
+
+For each **method**, **constructor**, and **function**, the scanner computes:
+
+| Metric | Description |
+|---|---|
+| **Cyclomatic Complexity** | McCabe complexity — number of linearly independent paths through the code. Counts `if`, `else if`, `while`, `for`, `foreach`, `case`, `catch`, `&&`, `\|\|`, `??`, `?.` |
+| **Line Count** | Total lines spanned by the method body |
+| **Max Nesting Depth** | Deepest level of brace/block nesting within the method |
+
+These metrics are shown in the grid view, in tooltips, in CSV export, and in the
+HTML export with full colour coding.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Windows** 10 or later (WinForms application)
+- **.NET 6.0** or later (or .NET Framework 4.7.2+, depending on project target)
+- **Visual Studio 2022** (recommended) or `dotnet` CLI
+- Optional: **VS Code** on `PATH` for the open-at-line feature
+
+### Building
 
 ```bash
-# Build optimized release version
+# Clone the repository
+git clone https://github.com/your-org/data-dictionary-generator.git
+cd data-dictionary-generator
+
+# Restore dependencies and build
 dotnet build -c Release
-
-# Or publish as a self-contained executable
-dotnet publish -c Release -r win-x64 --self-contained
 ```
+
+Or open `DataDictionaryGenerator.sln` in Visual Studio and press **Ctrl+Shift+B**.
+
+### Running
+
+```bash
+dotnet run --project DataDictionaryGenerator
+```
+
+Or launch the compiled `DataDictionaryGenerator.exe` from `bin/Release/`.
 
 ---
 
 ## Usage Guide
 
-### GUI Application
+### 1. Select a Directory
 
-#### 1. Select a Directory
+Click **Browse** (or use **File → Open Directory**) and navigate to the root
+folder of the project you want to scan. The full path appears in the text box.
+The last used directory is remembered between sessions.
 
-1. Click the **Browse (...)** button or use **File > Open Directory** (`Ctrl+O`)
-2. Navigate to the root folder of your source code project
-3. The path will appear in the "Root Directory" text box
+### 2. Choose File Types
 
-#### 2. Configure File Filters
+Tick one or more of the file-type checkboxes:
 
-- **C# (.cs)**: Check to include C# source files
-- **C/C++ (.c/.cpp)**: Check to include C and C++ source files
-- **Headers (.h/.hpp)**: Check to include header files
+| Checkbox | Patterns added |
+|---|---|
+| **C#** | `*.cs` |
+| **C/C++** | `*.c`, `*.cpp` |
+| **Headers** | `*.h`, `*.hpp` |
 
-You can also specify:
+You can also type additional glob patterns in the **Include patterns** text box
+(comma- or semicolon-separated), and add folders or patterns to **Exclude
+patterns** (e.g., `bin, obj, .git, third_party`).
 
-- **Include Patterns**: Comma-separated glob patterns (e.g., `*.cs, *.h`)
-- **Exclude Dirs**: Directories to skip (default: `bin, obj, .git, .vs, node_modules`)
+### 3. Scan
 
-#### 3. Scan the Directory
+Click **Scan Directory**. A progress bar in the status strip shows scan
+progress (`current / total files`). On completion the status bar reports the
+total number of entries found and files scanned.
 
-Click **Scan Directory** to begin analysis. The status bar shows progress and results.
+### 4. Browse Results
 
-#### 4. Navigate Results
+Results appear simultaneously in three panels:
 
-**Tree View Tab**:
+- **Tree View** (left) — grouped by File → Namespace → Entry. Enum members and
+  struct members appear as child nodes. Each node has a colour-coded icon
+  matching the entry kind.
+- **Grid View** (right-top) — flat, fully sortable table with columns for Kind,
+  Name/Signature, Type, Value, Access, Namespace, File, Line, Complexity, Lines,
+  and Nesting.
+- **Summary Panel** (right-bottom) — plain-text statistical breakdown.
 
-- Entries are organized hierarchically: File > Namespace > Entry Type
-- Expand/collapse nodes to explore the structure
-- Double-click an entry to open it in VS Code at the exact line number
-- Right-click for context menu options (Copy Name, Copy Path, Open)
+Hover over any grid row to see a tooltip with the full method signature,
+parameter list, and metric details.
 
-**Grid View Tab**:
+### 5. Filter & Search
 
-- All entries displayed in a sortable table
-- Click column headers to sort
-- Columns: Kind, Name, Type, Value, Access, Namespace, File, Line
-- Double-click a row to open the source file
+**By Kind:**
+Use the checklist at the bottom to include/exclude any combination of entry
+types. Click **Select All** or **Clear All** for quick bulk changes.
 
-**Summary Tab**:
+**By Name:**
+Type a search term in the Search box (supports regular expressions) and press
+**Enter** or click **Search**. Toggle **Case sensitive** as needed. The search
+matches both the short name and the fully-qualified name.
 
-- Statistical overview of the scanned codebase
-- Shows counts by entry type and namespace breakdown
+**By Complexity:**
+Tick **Min Complexity** and set the threshold spinner to surface only methods at
+or above that cyclomatic complexity score. Useful for identifying refactoring
+candidates.
 
-#### 5. Filter and Search
+### 6. Open Source Files
 
-**Kind Filter** (left panel):
+- **Double-click** any tree node or grid row to open the source file at the
+  exact line number.
+- The tool first attempts to launch **VS Code** with `code --goto "file:line"`.
+- If VS Code is not found on the `PATH`, it falls back to the OS default
+  application for that file type.
+- Right-clicking a tree node also offers **Copy Name**, **Copy Full Path**, and
+  **Open File**.
 
-- Check/uncheck entry types to show or hide them
-- Use "Select All" or "Clear All" buttons for quick selection
+### 7. Export
 
-**Search Box**:
+Use the **File** menu:
 
-- Enter a regex pattern to filter by name
-- Check "Case Sensitive" for exact case matching
-- Press Enter or click "Search" to apply
-- Click "Clear" to reset the search
+| Menu Item | Output |
+|---|---|
+| Export → JSON | Full structured data dictionary as JSON |
+| Export → CSV | Flat comma-separated file, all visible (filtered) entries |
+| Export → HTML | Self-contained HTML report with live filter and colour coding |
+| Export → Summary | Plain-text summary matching the Summary panel |
+| Save Scan | JSON snapshot suitable for later comparison |
 
-#### 6. Export Results
+All exports respect the current filter state — only the entries currently
+visible in the grid are included.
 
-- **File > Export to JSON** (`Ctrl+S`): Save full data dictionary as JSON
-- **File > Export Summary**: Save text summary report
-- **File > Export to CSV**: Save data dictionary as a CSV file for spreadsheets
-- **File > Export to HTML**: Save as a styled HTML page with interactive filtering
+### 8. Compare Scans
 
-#### 7. Save and Compare Scans
+1. Save a baseline scan: **File → Save Scan** → save as `baseline.json`.
+2. Later, scan the same (or modified) directory again.
+3. **File → Load and Compare** → select your `baseline.json`.
+4. A results window shows all **Added** and **Removed** entries with file and
+   line locations.
 
-- **File > Save Scan**: Save the current scan as a JSON baseline file
-- **File > Load & Compare**: Load a previously saved scan and compare it to the current results to see what entries were added or removed
-
-### Programmatic API
-
-The `Data_Dictionary` class can be used directly in your own .NET applications:
-
-```csharp
-using Data_Dictionary_Generator;
-
-// Create a new data dictionary
-var dictionary = new Data_Dictionary();
-
-// Scan a directory with default patterns
-dictionary.Scan_Directory(@"C:\MyProject");
-
-// Or scan with custom patterns
-dictionary.Scan_Directory(
-    @"C:\MyProject",
-    include_patterns: new[] { "*.cs" },
-    exclude_patterns: new[] { "bin", "obj", "Tests" }
-);
-
-// Query by kind
-var classes = dictionary.Get_Classes();
-var enums = dictionary.Get_Enums();
-var constants = dictionary.Get_Constants();
-var methods = dictionary.Get_Methods();
-
-// Query by namespace
-var namespaces = dictionary.Get_Namespaces();
-var coreEntries = dictionary.Get_By_Namespace("MyApp.Core");
-var appEntries = dictionary.Get_By_Namespace_Pattern("MyApp.*");
-
-// Search by name (regex)
-var results = dictionary.Search("Motor.*", case_sensitive: false);
-
-// Get entry by exact name
-var entry = dictionary.Get_By_Name("MyClass");
-
-// Access entry properties
-foreach (var cls in dictionary.Get_Classes())
-{
-    Console.WriteLine($"Class: {cls.Name}");
-    Console.WriteLine($"  Namespace: {cls.Namespace}");
-    Console.WriteLine($"  File: {cls.File_Path}:{cls.Line_Number}");
-    Console.WriteLine($"  Access: {cls.Access_Modifier}");
-}
-
-// For methods, access parameters
-foreach (var method in dictionary.Get_Methods())
-{
-    Console.WriteLine($"Method: {method.Signature}");
-    Console.WriteLine($"  Return Type: {method.Data_Type}");
-    foreach (var param in method.Parameters)
-    {
-        Console.WriteLine($"  Param: {param.Type} {param.Name}");
-    }
-}
-
-// Export to JSON
-string json = dictionary.To_Json(indented: true);
-dictionary.Save_To_Json(@"C:\output\data_dictionary.json");
-
-// Generate summary report
-string summary = dictionary.Generate_Summary();
-Console.WriteLine(summary);
-```
+This is useful for code-review workflows, CI change tracking, or auditing API
+surface changes between releases.
 
 ---
 
-## File Filters
+## Export Formats
 
-### Include Patterns
+### JSON
 
-Specify which file types to scan using glob patterns:
+Structured export of all `Data_Dictionary_Entry` objects plus scan metadata
+(root directory, scan timestamp, file count). Can be re-loaded for comparison.
 
-| Pattern | Files Matched    |
-| ------- | ---------------- |
-| `*.cs`  | C# source files  |
-| `*.c`   | C source files   |
-| `*.cpp` | C++ source files |
-| `*.h`   | C header files   |
-| `*.hpp` | C++ header files |
+### CSV
 
-Multiple patterns can be combined: `*.cs, *.c, *.cpp, *.h`
+RFC 4180-compliant. Columns: `Kind, Name, Type, Value, Access, Modifiers,
+Namespace, File, Line, Complexity, Lines, Nesting`. Fields with embedded commas
+or quotes are properly escaped.
 
-### Exclude Patterns
+### HTML
 
-Directories matching these patterns are skipped during scanning:
+Self-contained single file with:
+- Scan metadata header (root, timestamp, file/entry counts)
+- Entry counts by kind
+- Live JavaScript filter input (no server required)
+- Colour-coded complexity cells
+- Entry-kind colour classes for visual scanning
+- Responsive table layout
 
-| Default Exclusions | Description              |
-| ------------------ | ------------------------ |
-| `bin`              | Build output directories |
-| `obj`              | Intermediate build files |
-| `.git`             | Git repository data      |
-| `.vs`              | Visual Studio settings   |
-| `node_modules`     | Node.js dependencies     |
+### Plain-Text Summary
 
-Add custom exclusions as comma-separated values: `bin, obj, Tests, Generated`
+Human-readable breakdown: total counts by kind, file list, and aggregate
+statistics. Matches the Summary panel displayed in the application.
 
 ---
 
-## Search and Filtering
+## Scan Comparison
 
-### Regex Search
+The comparison engine keys entries by `"{Namespace}.{Name}.{Kind}"`.
 
-The search box supports full .NET regular expression syntax:
+| Change | Detected |
+|---|---|
+| New class / method / field added | ✅ Shown as **Added** |
+| Existing class / method / field removed | ✅ Shown as **Removed** |
+| Entry renamed | ⚠️ Appears as one Remove + one Add |
+| Signature changed (same name) | ⚠️ Not currently detected as Modified |
+| Line number change only | Not reported (not a structural change) |
 
-| Pattern             | Matches                                                 |
-| ------------------- | ------------------------------------------------------- |
-| `Motor`             | Any name containing "Motor"                             |
-| `^Motor`            | Names starting with "Motor"                             |
-| `Motor$`            | Names ending with "Motor"                               |
-| `Motor.*Controller` | "Motor" followed by anything, then "Controller"         |
-| `^Get\w+Async$`     | Async getter methods (GetUserAsync, GetDataAsync, etc.) |
-| `^I[A-Z]`           | Interface names (IService, IRepository, etc.)           |
-
-### Kind Filter
-
-Filter entries by type using the checkbox list:
-
-- **Class**: C# class declarations
-- **Struct**: C#/C/C++ struct definitions
-- **Interface**: C# interface declarations
-- **Enum**: Enumeration types
-- **Enum_Member**: Individual enum values
-- **Constant**: const declarations and static readonly fields
-- **Field**: Private backing fields
-- **Property**: C# properties
-- **Method**: Methods and functions
-- **Constructor**: Class constructors
-- **Event**: C# events
-- **Delegate**: Delegate types
-- **Typedef**: C/C++ type aliases
-- **Define**: C/C++ preprocessor macros
+A **Modified** list is present in the data model for future enhancement.
 
 ---
 
-## Export Options
+## Display Customisation
 
-### JSON Export
+All three result panels can be independently styled via **Options** menu:
 
-The JSON export includes:
+| Panel | Configurable |
+|---|---|
+| Tree View | Font (family, size, bold, italic), text colour, background colour |
+| Grid View | Font, text colour, background colour |
+| Summary | Font, text colour, background colour |
 
-```json
-{
-  "Root_Directory": "C:\\MyProject",
-  "Scan_Time": "2024-01-15T10:30:00",
-  "Total_Files_Scanned": 42,
-  "Total_Entries": 256,
-  "Summary": {
-    "Classes": 15,
-    "Structs": 8,
-    "Interfaces": 5,
-    "Enums": 12,
-    "Methods": 89,
-    ...
-  },
-  "Namespaces": {
-    "MyApp.Core": 45,
-    "MyApp.Data": 32,
-    ...
-  },
-  "Entries": [
-    {
-      "Name": "MyClass",
-      "Kind": "Class",
-      "Language": "CSharp",
-      "Data_Type": "class",
-      "File_Path": "...",
-      "Line_Number": 15,
-      "Access_Modifier": "public",
-      "Namespace": "MyApp.Core"
-    },
-    ...
-  ]
-}
-```
-
-### CSV Export
-
-The CSV export produces a standard comma-separated file with the following columns:
-
-```
-Kind,Name,Type,Value,Access,Modifiers,Namespace,File,Line
-```
-
-This format can be opened directly in Excel, Google Sheets, or any spreadsheet application for further analysis, sorting, and filtering.
-
-### HTML Export
-
-The HTML export generates a self-contained, styled web page featuring:
-
-- Responsive design with a clean, modern layout
-- Summary statistics at the top (root directory, scan time, file/entry counts)
-- Entry counts by kind displayed as colored badges
-- Full data table with color-coded kind labels
-- **Interactive filtering**: A search box that filters the table in real time by entry name
-- No external dependencies -- works offline in any browser
-
-### Summary Export
-
-The text summary provides a human-readable overview:
-
-```
-======================================================================
- DATA DICTIONARY SUMMARY
-======================================================================
- Root Directory:     C:\MyProject
- Scan Time:          2024-01-15 10:30:00
- Files Scanned:      42
- Total Entries:      256
-----------------------------------------------------------------------
- ELEMENT COUNTS:
-----------------------------------------------------------------------
-   Classes:          15
-   Structs:          8
-   Interfaces:       5
-   Enums:            12
-   Enum Members:     48
-   Constants:        23
-   ...
-----------------------------------------------------------------------
- NAMESPACES:
-----------------------------------------------------------------------
-   MyApp.Core                                    45 entries
-   MyApp.Data                                    32 entries
-   ...
-======================================================================
-```
+**Options → Reset to Defaults** restores all panels to their original settings:
+- Tree View: Consolas 9pt
+- Grid View: Microsoft Sans Serif 8.25pt
+- Summary: Consolas 10pt
 
 ---
 
-## Settings and Preferences
+## Settings Persistence
 
-### Display Settings
-
-Access via **Options** menu:
-
-| Setting              | Description                                   |
-| -------------------- | --------------------------------------------- |
-| Tree View Font       | Font family and size for tree view            |
-| Tree View Text Color | Foreground color for tree view text           |
-| Tree View Background | Background color for tree view                |
-| Grid View Font       | Font for data grid cells and headers          |
-| Grid View Text Color | Foreground color for grid cells               |
-| Grid View Background | Background color for grid                     |
-| Summary Font         | Font for summary text (monospace recommended) |
-| Summary Text Color   | Foreground color for summary                  |
-| Summary Background   | Background color for summary                  |
-
-### Persistence
-
-- **Save Settings Now**: Manually save current settings
-- **Auto-Save on Exit**: Automatically save settings when closing the application
-
-Settings are stored in: `%AppData%\DataDictionaryGenerator\settings.json`
-
-### Reset to Defaults
-
-Use **Options > Reset to Defaults** to restore original settings:
-
-- Tree View: Consolas 9pt, system colors
-- Grid View: Microsoft Sans Serif 8.25pt, system colors
-- Summary: Consolas 10pt, system colors
-
----
-
-## Architecture Overview
-
-### Core Components
+Settings are saved as JSON to:
 
 ```
-Data_Dictionary_Generator/
-├── Data_Dictionary.cs      # Core parsing engine and data model
-├── MainForm.cs             # UI logic and event handlers
-├── MainForm.Designer.cs    # WinForms designer-generated code
-└── Program.cs              # Application entry point
+%APPDATA%\DataDictionaryGenerator\settings.json
 ```
 
-### Class Hierarchy
+The file is created automatically on first save. It stores:
 
-```
-Data_Dictionary_Generator
-├── Entry_Kind (enum)           # Types of code elements
-├── Source_Language (enum)      # Supported languages
-├── Parameter_Info (class)      # Method parameter details
-├── Data_Dictionary_Entry       # Single code element
-├── Data_Dictionary             # Main scanning engine
-├── Display_Settings_Class             # Serializable preferences
-└── MainForm                    # WinForms application
-```
+- Font family, size, bold, and italic flags for each panel
+- Foreground and background colours as ARGB integers
+- Last scanned directory path
+- Auto-save-on-exit preference
 
-### Data Flow
-
-```
-[Source Directory]
-       │
-       ▼
-[File Discovery] ─── Include/Exclude Patterns
-       │
-       ▼
-[Language Detection] ─── .cs → C# Parser
-       │                 .c/.h → C Parser
-       │                 .cpp/.hpp → C++ Parser
-       ▼
-[Regex-Based Parsing]
-       │
-       ▼
-[Index Building] ─── By File
-       │             By Kind
-       │             By Name
-       │             By Namespace
-       ▼
-[Data_Dictionary_Entry Collection]
-       │
-       ▼
-[UI Display] ─── Tree View
-       │         Grid View
-       │         Summary
-       ▼
-[Export] ─── JSON
-       │     CSV
-       │     HTML
-       │     Text Summary
-       ▼
-[Scan Comparison] ─── Save Baseline
-                      Load & Compare
-                      Diff Report
-```
+**Auto-save** (enabled by default) writes settings automatically when the
+application closes. Disable it via **Options → Auto-Save on Exit**. You can
+also save manually at any time via **Options → Save Settings**.
 
 ---
 
 ## Project Structure
 
 ```
-Data_Dictionary_Generator/
-│
-├── Data_Dictionary_Generator.csproj   # Project configuration
-├── Program.cs                          # Entry point
-│
-├── Data_Dictionary.cs                  # Core library
-│   ├── Entry_Kind                      # Enum of entry types
-│   ├── Source_Language                 # Enum of languages
-│   ├── Parameter_Info                  # Method parameter model
-│   ├── Data_Dictionary_Entry           # Code element model
-│   └── Data_Dictionary                 # Main engine class
-│       ├── Scan_Directory()            # Entry point for scanning
-│       ├── Parse_CSharp()              # C# parser
-│       ├── Parse_C_Cpp()               # C/C++ parser
-│       ├── Get_By_Kind()               # Query by type
-│       ├── Get_By_Namespace()          # Query by namespace
-│       ├── Search()                    # Regex search
-│       ├── To_Json()                   # JSON export
-│       └── Generate_Summary()          # Text summary
-│
-├── MainForm.cs                         # UI code-behind
-│   ├── Display_Settings_Class          # Settings model
-│   ├── SaveSettings()                  # Persist preferences
-│   ├── LoadSettings()                  # Load preferences
-│   ├── Update_Tree_View()              # Populate tree
-│   ├── Update_Grid_View()              # Populate grid
-│   ├── Update_Summary()                # Generate summary text
-│   ├── Export_To_Csv()                 # CSV export
-│   ├── Export_To_Html()                # HTML export
-│   └── Compare_With_Saved_Scan()       # Scan comparison
-│
-├── MainForm.Designer.cs                # WinForms designer code
-│
-├── bin/                                # Build output
-│   ├── Debug/
-│   └── Release/
-│
-└── obj/                                # Intermediate files
+DataDictionaryGenerator/
+├── MainForm.cs                  ← This file: UI, events, filters, export, comparison
+├── MainForm.Designer.cs         ← Auto-generated WinForms layout
+├── Data_Dictionary.cs           ← Model: entry list, Scan_Directory(), JSON I/O
+├── Data_Dictionary_Entry.cs     ← Single entry POCO + parameter model
+├── Entry_Kind.cs                ← Enum of all 16 recognised element categories
+├── Code_Metrics.cs              ← Static helpers: complexity calculation, rating
+├── Display_Settings_Class.cs    ← (also defined in MainForm.cs) Settings POCO
+└── Program.cs                   ← Application entry point
 ```
 
 ---
 
-## Keyboard Shortcuts
+## Key Classes & Responsibilities
 
-| Shortcut                | Action           |
-| ----------------------- | ---------------- |
-| `Ctrl+O`                | Open Directory   |
-| `Ctrl+S`                | Export to JSON   |
-| `Alt+F4`                | Exit Application |
-| `Enter` (in search box) | Execute Search   |
+### `MainForm`
+
+The single WinForms `Form` acting as the application shell and primary
+controller. Partial class — layout is in `MainForm.Designer.cs`.
+
+### `Data_Dictionary`
+
+The model. Owns the master `List<Data_Dictionary_Entry>` and drives the
+directory scan. Provides `Save_To_Json()`, `Generate_Summary()`, and
+`Get_By_Kind()`.
+
+### `Data_Dictionary_Entry`
+
+A single catalogued element. Key fields:
+
+| Field | Description |
+|---|---|
+| `Kind` | `Entry_Kind` enum value |
+| `Name` | Short identifier |
+| `Fully_Qualified_Name` | Namespace-qualified name |
+| `Signature` | Full method signature including parameters |
+| `Parameters` | List of `Parameter_Info` (type, name, modifier, default) |
+| `Data_Type` | Return type / field type |
+| `Access_Modifier` | `public`, `private`, `protected`, etc. |
+| `Modifiers` | `static`, `virtual`, `abstract`, `readonly`, etc. |
+| `Namespace` | Enclosing namespace |
+| `File_Path` | Absolute path to source file |
+| `Line_Number` | 1-based line of declaration |
+| `Cyclomatic_Complexity` | McCabe score (methods only) |
+| `Line_Count` | Method body line span |
+| `Nesting_Depth` | Maximum brace nesting depth |
+| `Members` | Child entries (enum values, struct members) |
+
+### `Entry_Kind`
+
+```csharp
+enum Entry_Kind {
+    File, Namespace, Class, Struct, Interface,
+    Enum, Enum_Member, Constant, Define, Field,
+    Property, Method, Constructor, Event, Delegate, Typedef
+}
+```
+
+### `Code_Metrics`
+
+Static utility. `Rate_Complexity(int score)` returns a human-readable label:
+
+| Score | Label |
+|---|---|
+| 1–5 | `"Simple"` |
+| 6–10 | `"Moderate"` |
+| 11–20 | `"Complex"` |
+| > 20 | `"Very High"` |
+
+### `Display_Settings_Class`
+
+Serialisable POCO for all user display preferences. Default values are set in
+the parameterless constructor so the application works correctly even if no
+settings file exists.
 
 ---
 
-## Troubleshooting
+## Complexity Colour Scale
 
-### Common Issues
+| Cyclomatic Score | Colour | Hex | Meaning |
+|---|---|---|---|
+| 0 | *(none)* | — | Not a method / not calculated |
+| 1 – 5 | 🟩 Green | `#C6EFCE` | Simple, low risk |
+| 6 – 10 | 🟨 Yellow | `#FFEB9C` | Moderate, review recommended |
+| 11 – 20 | 🟧 Orange | `#FFC784` | Complex, refactoring advisable |
+| > 20 | 🟥 Red | `#FF9999` | Very high risk, hard to test |
 
-**No entries found after scanning**
+The same scale applies in the grid view cells, the HTML export, and the tooltip
+text shown on hover.
 
-- Verify the selected directory contains source files
-- Check that file type checkboxes (C#, C/C++, Headers) are enabled
-- Ensure files aren't being excluded by exclude patterns
+---
 
-**Double-click doesn't open file**
+## Keyboard Shortcuts & Tips
 
-- VS Code must be installed and in the system PATH
-- Alternatively, the default application for the file type will be used
+| Action | Shortcut / Tip |
+|---|---|
+| Trigger search | Press **Enter** in the Search box |
+| Open entry in editor | **Double-click** a tree node or grid row |
+| Copy entry name | Right-click tree node → **Copy Name** |
+| Copy file path + line | Right-click tree node → **Copy Full Path** |
+| Expand all tree nodes | **View → Expand All** |
+| Collapse all tree nodes | **View → Collapse All** |
+| Select all kinds | **Select All** button in the filter panel |
+| See full method signature | Hover over any grid row |
+| Find complex methods | Tick **Min Complexity** and set threshold |
 
-**Settings not persisting**
+---
 
-- Ensure "Auto-Save on Exit" is checked
-- Verify write permissions to `%AppData%\DataDictionaryGenerator\`
+## Known Limitations
 
-**Slow scanning on large codebases**
-
-- Add frequently changing directories (node_modules, packages) to exclude list
-- Limit file types to only those needed
+- **Scan comparison** does not detect signature changes for entries with the
+  same name and kind — a rename appears as one Remove plus one Add.
+- The C/C++ parser uses regex-based heuristics and may miss elements in heavily
+  macro-generated or template-heavy code.
+- **Modified** entries (same key, changed type/signature) are modelled but not
+  yet populated by the comparison engine.
+- The application is **Windows-only** (WinForms).
+- Very large codebases (100k+ files) may experience UI lag during tree view
+  rebuild; consider using exclude patterns to limit scope.
 
 ---
 
 ## License
 
-This project is provided as-is for educational and personal use.
-
----
-
-## Contributing
-
-Contributions are welcome! Areas for potential enhancement:
-
-- Additional language support (Java, Python, TypeScript)
-- Roslyn-based parsing for improved C# accuracy
-- Cross-reference analysis (who calls what)
-- Batch processing / command-line interface
-- Documentation comment extraction (XML docs, Doxygen)
-
----
-
-## Version History
-
-### v1.0.0
-
-- Initial release
-- C#, C, and C++ source file parsing
-- Tree View with color-coded icons, Grid View with tooltips, and Summary displays
-- Export to JSON, CSV, HTML, and text summary
-- Save scan baselines and compare against new scans
-- Customizable display settings with persistence
-- Color legend for entry kind identification
+[Your license here]
