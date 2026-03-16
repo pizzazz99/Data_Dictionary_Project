@@ -33,6 +33,7 @@ ehthumbs.db
 *.user
 *.userosscache
 *.sln.docstates
+appsettings.json
 
 # Rider
 .idea/
