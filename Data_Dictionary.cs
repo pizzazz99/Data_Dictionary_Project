@@ -2140,16 +2140,34 @@ namespace Data_Dictionary_Generator
       if ( !Duplicate_Methods.Any ( ) )
         Lines.Add ( "   None found." );
 
+
+
+      var Files = Directory.GetFiles ( Root_Directory, "*.designer.cs", SearchOption.AllDirectories );
+      foreach ( var F in Files )
+        System.Diagnostics.Debug.WriteLine ( F );
+
+      var Wired_Methods = Collect_Designer_Wired_Methods ( );
+
+    
+
+      // Temporary debug — remove after confirming
+      foreach ( var Name in Wired_Methods )
+        System.Diagnostics.Debug.WriteLine ( $"Wired: {Name}" );
+      System.Diagnostics.Debug.WriteLine ( $"Total wired: {Wired_Methods.Count}" );
+
       // ── Dead Code Candidates ──────────────────────────────────────────────
       Lines.Add ( "=".PadRight ( 70, '=' ) );
       Lines.Add ( " DEAD CODE CANDIDATES (private methods not referenced in scan):" );
       Lines.Add ( "-".PadRight ( 70, '-' ) );
+
+    
 
       var Dead_Candidates = _Entries
           .Where ( E => E.Kind == Entry_Kind.Method
                         && E.Access_Modifier == "private"
                         && E.Line_Count > 3 )
           .Where ( M => _Entries.Count ( E => E.Name == M.Name ) == 1 )
+          .Where ( M => !Wired_Methods.Contains ( M.Name ) )
           .OrderByDescending ( M => M.Line_Count )
           .Take ( 20 )
           .ToList ( );
@@ -2157,9 +2175,41 @@ namespace Data_Dictionary_Generator
       int DC_Col = Math.Max ( 10, Dead_Candidates.Any ( ) ? Dead_Candidates.Max ( M => M.Name.Length ) : 10 );
       foreach ( var M in Dead_Candidates )
         Lines.Add ( $"   {M.Name.PadRight ( DC_Col )} Lines ={M.Line_Count,4}  {Path.GetFileName ( M.File_Path )}" );
+
       if ( !Dead_Candidates.Any ( ) )
         Lines.Add ( "   None found." );
-      Lines.Add ( "   Note: verify manually — scan cannot see runtime/delegate references." );
+
+      Lines.Add ( "" );
+
+     Lines.Add ( "   Note: Designer.cs event wires excluded. Verify remaining manually." );
+
+
+
+      // ── Event Handler Methods ─────────────────────────────────────────────
+      Lines.Add ( "=".PadRight ( 70, '=' ) );
+      Lines.Add ( " EVENT HANDLER METHODS (wired via Designer.cs):" );
+      Lines.Add ( "-".PadRight ( 70, '-' ) );
+
+      var Event_Handler_Methods = _Entries
+          .Where ( E => E.Kind == Entry_Kind.Method
+                        && Wired_Methods.Contains ( E.Name )
+                        && E.Line_Count > 0 )
+          .OrderByDescending ( M => M.Line_Count )
+          .ToList ( );
+
+      int EH_Col = Math.Max ( 10, Event_Handler_Methods.Any ( )
+          ? Event_Handler_Methods.Max ( M => M.Name.Length ) : 10 );
+
+      foreach ( var M in Event_Handler_Methods )
+        Lines.Add ( $"   {M.Name.PadRight ( EH_Col )} Lines ={M.Line_Count,4}  " +
+                    $"Complexity ={M.Cyclomatic_Complexity,3}  " +
+                    $"MI ={M.Maintainability_Index,3}  " +
+                    $"{Path.GetFileName ( M.File_Path )}" );
+
+      if ( !Event_Handler_Methods.Any ( ) )
+        Lines.Add ( "   None found (no Designer.cs files in scan)." );
+
+
 
       // ── Comment Coverage ──────────────────────────────────────────────────
       Lines.Add ( "=".PadRight ( 70, '=' ) );
@@ -2302,6 +2352,67 @@ namespace Data_Dictionary_Generator
       }
 
       return string.Join ( Environment.NewLine, Lines );
+    }
+
+    private HashSet<string> Collect_Designer_Wired_Methods ( )
+    {
+      var Wired = new HashSet<string> ( StringComparer.Ordinal );
+
+      if ( string.IsNullOrEmpty ( Root_Directory ) )
+        return Wired;
+
+      try
+      {
+        // Style 1:  += new System.EventHandler(this.MyMethod)
+        var Pattern_Full_This = new Regex ( @"\+=\s*new\s+\w+\s*\(\s*this\s*\.\s*(\w+)\s*\)", RegexOptions.Compiled );
+        // Style 2:  += this.MyMethod;
+        var Pattern_Short_This = new Regex ( @"\+=\s*this\s*\.\s*(\w+)\s*;", RegexOptions.Compiled );
+        // Style 3:  += new System.EventHandler(MyMethod)
+        var Pattern_Full_No_This = new Regex ( @"\+=\s*new\s+\w+\s*\(\s*(\w+)\s*\)", RegexOptions.Compiled );
+        // Style 4:  += MyMethod;   (what your designer actually uses)
+        var Pattern_Short_No_This = new Regex ( @"\+=\s*(\w+)\s*;", RegexOptions.Compiled );
+
+        foreach ( var Designer_Path in Directory.GetFiles (
+            Root_Directory, "*.designer.cs", SearchOption.AllDirectories ) )
+        {
+          foreach ( var Line in System.IO.File.ReadAllLines ( Designer_Path ) )
+          {
+            var M1 = Pattern_Full_This.Match ( Line );
+            if ( M1.Success )
+            {
+              Wired.Add ( M1.Groups [ 1 ].Value );
+              continue;
+            }
+
+            var M2 = Pattern_Short_This.Match ( Line );
+            if ( M2.Success )
+            {
+              Wired.Add ( M2.Groups [ 1 ].Value );
+              continue;
+            }
+
+            var M3 = Pattern_Full_No_This.Match ( Line );
+            if ( M3.Success )
+            {
+              Wired.Add ( M3.Groups [ 1 ].Value );
+              continue;
+            }
+
+            var M4 = Pattern_Short_No_This.Match ( Line );
+            if ( M4.Success )
+            {
+              Wired.Add ( M4.Groups [ 1 ].Value );
+              continue;
+            }
+          }
+        }
+      }
+      catch ( Exception Ex )
+      {
+        System.Diagnostics.Debug.WriteLine ( $"Designer scan skipped: {Ex.Message}" );
+      }
+
+      return Wired;
     }
   }
 }

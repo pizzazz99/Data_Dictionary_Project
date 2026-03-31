@@ -193,6 +193,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Rich_Text_Popup_Namespace;
 
 namespace Data_Dictionary_Generator
 {
@@ -649,51 +650,44 @@ namespace Data_Dictionary_Generator
 
     private void About_Tool_Strip_Menu_Item_Click ( object Sender, EventArgs E )
     {
-      var About_Text = new StringBuilder ( );
-      About_Text.AppendLine ( "DATA DICTIONARY GENERATOR" );
-      About_Text.AppendLine ( "Version 1.0.0" );
-      About_Text.AppendLine ( );
-      About_Text.AppendLine ( "A source code analysis tool that scans C#, C, and C++" );
-      About_Text.AppendLine ( "projects to generate comprehensive data dictionaries." );
-      About_Text.AppendLine ( );
-      About_Text.AppendLine ( "SUPPORTED ELEMENTS:" );
-      About_Text.AppendLine ( "  C#:     Classes, Structs, Interfaces, Enums, Constants," );
-      About_Text.AppendLine ( "          Fields, Properties, Methods, Constructors," );
-      About_Text.AppendLine ( "          Events, Delegates" );
-      About_Text.AppendLine ( "  C/C++:  Structs, Enums, Typedefs, #define macros," );
-      About_Text.AppendLine ( "          Constants, Functions" );
-      About_Text.AppendLine ( );
-      About_Text.AppendLine ( "FEATURES:" );
-      About_Text.AppendLine ( "  - Tree view grouped by file/namespace/kind" );
-      About_Text.AppendLine ( "  - Sortable grid view with all entry details" );
-      About_Text.AppendLine ( "  - Filter by entry type (class, method, etc.)" );
-      About_Text.AppendLine ( "  - Regex search by name" );
-      About_Text.AppendLine ( "  - Export to JSON or text summary" );
-      About_Text.AppendLine ( "  - Double-click to open source file at line" );
-      About_Text.AppendLine ( "  - Email results via Gmail SMTP" );
-      About_Text.AppendLine ( );
-      About_Text.AppendLine ( "USAGE:" );
-      About_Text.AppendLine ( "  1. Select a root directory containing source files" );
-      About_Text.AppendLine ( "  2. Choose file types to scan (C#, C/C++, headers)" );
-      About_Text.AppendLine ( "  3. Click 'Scan Directory' to analyze the codebase" );
-      About_Text.AppendLine ( "  4. Use filters and search to find specific elements" );
-      About_Text.AppendLine ( "  5. Export results as JSON or summary text" );
-      About_Text.AppendLine ( "  6. Use File > Email to send results via Gmail" );
-      About_Text.AppendLine ( );
-      About_Text.AppendLine ( "EMAIL SETUP:" );
-      About_Text.AppendLine ( "  Requires a Gmail account with 2-Step Verification enabled." );
-      About_Text.AppendLine ( "  Generate an App Password at myaccount.google.com/apppasswords" );
-      About_Text.AppendLine ( "  and enter it via File > Email Settings." );
-      About_Text.AppendLine ( );
-      About_Text.AppendLine ( "AUTHOR:   Mike Williams" );
-      About_Text.AppendLine ( "LICENSE:  MIT" );
+      using var Popup = new Rich_Text_Popup_Namespace.Rich_Text_Popup ( "About Data Dictionary Generator", 520, 560 );
 
-      MessageBox.Show (
-          About_Text.ToString ( ),
-          "About Data Dictionary Generator",
-          MessageBoxButtons.OK,
-          MessageBoxIcon.Information );
+      Popup.Add_Title ( "Data Dictionary Generator" )
+           .Add_Body ( "Version 1.0.0" )
+           .Add_Blank ( )
+           .Add_Body ( "A source code analysis tool that scans C#, C, and C++ projects" )
+           .Add_Body ( "to generate comprehensive data dictionaries." )
+           .Add_Heading ( "SUPPORTED ELEMENTS" )
+           .Add_Body ( "  C#:     Classes, Structs, Interfaces, Enums, Constants," )
+           .Add_Body ( "          Fields, Properties, Methods, Constructors, Events, Delegates" )
+           .Add_Body ( "  C/C++:  Structs, Enums, Typedefs, #define macros, Constants, Functions" )
+           .Add_Heading ( "FEATURES" )
+           .Add_Body ( "  \u2022  Tree view grouped by file / namespace / kind" )
+           .Add_Body ( "  \u2022  Sortable grid view with all entry details" )
+           .Add_Body ( "  \u2022  Filter by entry type (class, method, etc.)" )
+           .Add_Body ( "  \u2022  Regex search by name" )
+           .Add_Body ( "  \u2022  Export to JSON, CSV, HTML or text summary" )
+           .Add_Body ( "  \u2022  Double-click to open source file at line" )
+           .Add_Body ( "  \u2022  Email results via Gmail SMTP" )
+           .Add_Heading ( "USAGE" )
+           .Add_Body ( "  1.  Select a root directory containing source files" )
+           .Add_Body ( "  2.  Choose file types to scan (C#, C/C++, headers)" )
+           .Add_Body ( "  3.  Click \u2018Scan Directory\u2019 to analyse the codebase" )
+           .Add_Body ( "  4.  Use filters and search to find specific elements" )
+           .Add_Body ( "  5.  Export results as JSON or summary text" )
+           .Add_Body ( "  6.  Use File \u2192 Email to send results via Gmail" )
+           .Add_Heading ( "EMAIL SETUP" )
+           .Add_Body ( "  Requires a Gmail account with 2-Step Verification enabled." )
+           .Add_Body ( "  Generate an App Password at myaccount.google.com/apppasswords" )
+           .Add_Body ( "  and enter it via File \u2192 Email Settings." )
+           .Add_Blank ( )
+           .Add_Separator ( )
+           .Add_Body ( "  Author:   Mike Wheeler" )
+           .Add_Body ( "  License:  OPen Source" );
+
+      Popup.Show_Popup ( this );
     }
+
 
     // =====================================================================
     // Options Menu Handlers
@@ -1354,9 +1348,9 @@ namespace Data_Dictionary_Generator
 
       // Group entries by file (filter out any with null/empty file paths)
       var Entries_By_File = _Filtered_Entries
-          .Where ( e => !string.IsNullOrEmpty ( e.File_Path ) )
-          .GroupBy ( e => e.File_Path )
-          .OrderBy ( g => g.Key );
+      .Where ( e => !string.IsNullOrEmpty ( e.File_Path ) )
+      .GroupBy ( e => e.File_Path )
+      .OrderBy ( g => Path.GetFileName ( g.Key ) );
 
       var File_Icon_Index = Get_Image_Index_For_Key ( "File" );
       var Namespace_Icon_Index = Get_Image_Index_For_Key ( "Namespace" );
@@ -1394,14 +1388,33 @@ namespace Data_Dictionary_Generator
           }
 
           // Group by kind within namespace
+          var Kind_Order = new Dictionary<Entry_Kind, int>
+  {
+    { Entry_Kind.Class,        0 },
+    { Entry_Kind.Interface,    1 },
+    { Entry_Kind.Struct,       2 },
+    { Entry_Kind.Enum,         3 },
+    { Entry_Kind.Constructor,  4 },
+    { Entry_Kind.Method,       5 },
+    { Entry_Kind.Property,     6 },
+    { Entry_Kind.Field,        7 },
+    { Entry_Kind.Event,        8 },
+    { Entry_Kind.Delegate,     9 },
+    { Entry_Kind.Constant,    10 },
+    { Entry_Kind.Enum_Member, 11 },
+    { Entry_Kind.Define,      12 },
+    { Entry_Kind.Typedef,     13 }
+  };
+
           var Entries_By_Kind = Ns_Group
               .GroupBy ( E => E.Kind )
-              .OrderBy ( G => G.Key );
+              .OrderBy ( G => Kind_Order.TryGetValue ( G.Key, out var Order ) ? Order : 99 );
 
           foreach ( var Kind_Group in Entries_By_Kind )
           {
-            foreach ( var Entry in Kind_Group.OrderBy ( E => E.Name ) )
+            foreach ( var Entry in Kind_Group.OrderBy ( E => E.Name ?? string.Empty ) )
             {
+              
               var Display_Text = Format_Entry_For_Tree ( Entry );
               var Icon_Index = Get_Image_Index_For_Entry ( Entry );
               var Entry_Node = new TreeNode ( Display_Text )
@@ -2094,6 +2107,8 @@ namespace Data_Dictionary_Generator
       public string Last_Directory { get; set; } = "";
       public bool Auto_Save_On_Exit { get; set; } = true;
     }
+
+  
   }
 }
 

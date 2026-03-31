@@ -66,6 +66,7 @@ namespace Data_Dictionary_Generator
       autoSaveOnExitToolStripMenuItem = new ToolStripMenuItem ( );
       helpToolStripMenuItem = new ToolStripMenuItem ( );
       aboutToolStripMenuItem = new ToolStripMenuItem ( );
+      emailToolStripMenuItem = new ToolStripMenuItem ( );
       openFileDialog1 = new OpenFileDialog ( );
       fontDialog1 = new FontDialog ( );
       colorDialog1 = new ColorDialog ( );
@@ -114,7 +115,6 @@ namespace Data_Dictionary_Generator
       txtSummary = new TextBox ( );
       folderBrowserDialog1 = new FolderBrowserDialog ( );
       saveFileDialog1 = new SaveFileDialog ( );
-      emailToolStripMenuItem = new ToolStripMenuItem ( );
       ( (System.ComponentModel.ISupportInitialize) Numeric_Min_Complexity ).BeginInit ( );
       menuStrip1.SuspendLayout ( );
       statusStrip1.SuspendLayout ( );
@@ -389,6 +389,7 @@ namespace Data_Dictionary_Generator
       helpToolStripMenuItem.Name = "helpToolStripMenuItem";
       helpToolStripMenuItem.Size = new Size ( 44, 20 );
       helpToolStripMenuItem.Text = "&Help";
+      
       // 
       // aboutToolStripMenuItem
       // 
@@ -396,6 +397,13 @@ namespace Data_Dictionary_Generator
       aboutToolStripMenuItem.Size = new Size ( 180, 22 );
       aboutToolStripMenuItem.Text = "&About";
       aboutToolStripMenuItem.Click +=  About_Tool_Strip_Menu_Item_Click ;
+      // 
+      // emailToolStripMenuItem
+      // 
+      emailToolStripMenuItem.Name = "emailToolStripMenuItem";
+      emailToolStripMenuItem.Size = new Size ( 48, 20 );
+      emailToolStripMenuItem.Text = "Email";
+      emailToolStripMenuItem.Click +=  emailToolStripMenuItem_Click ;
       // 
       // openFileDialog1
       // 
@@ -916,13 +924,6 @@ namespace Data_Dictionary_Generator
       saveFileDialog1.DefaultExt = "json";
       saveFileDialog1.Filter = "JSON files (*.json)|*.json|Text files (*.txt)|*.txt|All files (*.*)|*.*";
       saveFileDialog1.Title = "Export Data Dictionary";
-      // 
-      // emailToolStripMenuItem
-      // 
-      emailToolStripMenuItem.Name = "emailToolStripMenuItem";
-      emailToolStripMenuItem.Size = new Size ( 48, 20 );
-      emailToolStripMenuItem.Text = "Email";
-      emailToolStripMenuItem.Click +=  emailToolStripMenuItem_Click ;
       // 
       // MainForm
       // 
