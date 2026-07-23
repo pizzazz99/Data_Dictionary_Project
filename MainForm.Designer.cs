@@ -1,24 +1,24 @@
 namespace Data_Dictionary_Generator
 {
-    partial class MainForm
-    {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
-        private System.ComponentModel.IContainer components = null;
+  partial class MainForm
+  {
+    /// <summary>
+    /// Required designer variable.
+    /// </summary>
+    private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose ( bool disposing )
-        {
-            if ( disposing && ( components != null ) )
-            {
-                components.Dispose ( );
-            }
-            base.Dispose ( disposing );
-        }
+    /// <summary>
+    /// Clean up any resources being used.
+    /// </summary>
+    /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+    protected override void Dispose ( bool disposing )
+    {
+      if ( disposing && ( components != null ) )
+      {
+        components.Dispose ( );
+      }
+      base.Dispose ( disposing );
+    }
 
     #region Windows Form Designer generated code
 
@@ -66,6 +66,7 @@ namespace Data_Dictionary_Generator
       autoSaveOnExitToolStripMenuItem = new ToolStripMenuItem ( );
       helpToolStripMenuItem = new ToolStripMenuItem ( );
       aboutToolStripMenuItem = new ToolStripMenuItem ( );
+      emailToolStripMenuItem = new ToolStripMenuItem ( );
       openFileDialog1 = new OpenFileDialog ( );
       fontDialog1 = new FontDialog ( );
       colorDialog1 = new ColorDialog ( );
@@ -112,12 +113,14 @@ namespace Data_Dictionary_Generator
       Data_Grid_View_Results = new DataGridView ( );
       tabPageSummary = new TabPage ( );
       txtSummary = new TextBox ( );
+      tabPageAnalysisCharts = new TabPage ( );
+      tabCallHierarchy = new TabPage ( );
       folderBrowserDialog1 = new FolderBrowserDialog ( );
       saveFileDialog1 = new SaveFileDialog ( );
+      ( (System.ComponentModel.ISupportInitialize) Numeric_Min_Complexity ).BeginInit ( );
       menuStrip1.SuspendLayout ( );
       statusStrip1.SuspendLayout ( );
       ( (System.ComponentModel.ISupportInitialize) splitContainer1 ).BeginInit ( );
-      ( (System.ComponentModel.ISupportInitialize) Numeric_Min_Complexity ).BeginInit ( );
       splitContainer1.Panel1.SuspendLayout ( );
       splitContainer1.Panel2.SuspendLayout ( );
       splitContainer1.SuspendLayout ( );
@@ -135,9 +138,30 @@ namespace Data_Dictionary_Generator
       tabPageSummary.SuspendLayout ( );
       SuspendLayout ( );
       // 
+      // Check_Complexity_Filter
+      // 
+      Check_Complexity_Filter.AutoSize = true;
+      Check_Complexity_Filter.Location = new Point ( 15, 133 );
+      Check_Complexity_Filter.Name = "Check_Complexity_Filter";
+      Check_Complexity_Filter.Size = new Size ( 113, 19 );
+      Check_Complexity_Filter.TabIndex = 5;
+      Check_Complexity_Filter.Text = "Min Complexity:";
+      Check_Complexity_Filter.UseVisualStyleBackColor = true;
+      Check_Complexity_Filter.CheckedChanged +=  Check_Complexity_Filter_Changed ;
+      // 
+      // Numeric_Min_Complexity
+      // 
+      Numeric_Min_Complexity.Location = new Point ( 155, 131 );
+      Numeric_Min_Complexity.Minimum = new decimal ( new int [ ] { 1, 0, 0, 0 } );
+      Numeric_Min_Complexity.Name = "Numeric_Min_Complexity";
+      Numeric_Min_Complexity.Size = new Size ( 60, 23 );
+      Numeric_Min_Complexity.TabIndex = 6;
+      Numeric_Min_Complexity.Value = new decimal ( new int [ ] { 10, 0, 0, 0 } );
+      Numeric_Min_Complexity.ValueChanged +=  Numeric_Min_Complexity_Changed ;
+      // 
       // menuStrip1
       // 
-      menuStrip1.Items.AddRange ( new ToolStripItem [ ] { fileToolStripMenuItem, viewToolStripMenuItem, optionsToolStripMenuItem, helpToolStripMenuItem } );
+      menuStrip1.Items.AddRange ( new ToolStripItem [ ] { fileToolStripMenuItem, viewToolStripMenuItem, optionsToolStripMenuItem, helpToolStripMenuItem, emailToolStripMenuItem } );
       menuStrip1.Location = new Point ( 0, 0 );
       menuStrip1.Name = "menuStrip1";
       menuStrip1.Padding = new Padding ( 7, 2, 0, 2 );
@@ -367,13 +391,21 @@ namespace Data_Dictionary_Generator
       helpToolStripMenuItem.Name = "helpToolStripMenuItem";
       helpToolStripMenuItem.Size = new Size ( 44, 20 );
       helpToolStripMenuItem.Text = "&Help";
+     
       // 
       // aboutToolStripMenuItem
       // 
       aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
-      aboutToolStripMenuItem.Size = new Size ( 107, 22 );
+      aboutToolStripMenuItem.Size = new Size ( 180, 22 );
       aboutToolStripMenuItem.Text = "&About";
       aboutToolStripMenuItem.Click +=  About_Tool_Strip_Menu_Item_Click ;
+      // 
+      // emailToolStripMenuItem
+      // 
+      emailToolStripMenuItem.Name = "emailToolStripMenuItem";
+      emailToolStripMenuItem.Size = new Size ( 48, 20 );
+      emailToolStripMenuItem.Text = "Email";
+      emailToolStripMenuItem.Click +=  emailToolStripMenuItem_Click ;
       // 
       // openFileDialog1
       // 
@@ -465,28 +497,10 @@ namespace Data_Dictionary_Generator
       groupBoxSearch.Margin = new Padding ( 4, 3, 4, 3 );
       groupBoxSearch.Name = "groupBoxSearch";
       groupBoxSearch.Padding = new Padding ( 9 );
-      groupBoxSearch.Size = new Size ( 361, 168 );
+      groupBoxSearch.Size = new Size ( 344, 168 );
       groupBoxSearch.TabIndex = 3;
       groupBoxSearch.TabStop = false;
       groupBoxSearch.Text = "Search";
-
-      // Check_Complexity_Filter
-      Check_Complexity_Filter.AutoSize = true;
-      Check_Complexity_Filter.Location = new Point ( 15, 133 );
-      Check_Complexity_Filter.Name = "Check_Complexity_Filter";
-      Check_Complexity_Filter.TabIndex = 5;
-      Check_Complexity_Filter.Text = "Min Complexity:";
-      Check_Complexity_Filter.UseVisualStyleBackColor = true;
-      Check_Complexity_Filter.CheckedChanged += Check_Complexity_Filter_Changed;
-
-      // Numeric_Min_Complexity
-      Numeric_Min_Complexity.Location = new Point ( 120, 131 );
-      Numeric_Min_Complexity.Minimum = 1;
-      Numeric_Min_Complexity.Maximum = 100;
-      Numeric_Min_Complexity.Value = 10;
-      Numeric_Min_Complexity.Width = 60;
-      Numeric_Min_Complexity.TabIndex = 6;
-      Numeric_Min_Complexity.ValueChanged += Numeric_Min_Complexity_Changed;
       // 
       // Button_ClearSearch
       // 
@@ -527,7 +541,7 @@ namespace Data_Dictionary_Generator
       txtSearch.Location = new Point ( 15, 73 );
       txtSearch.Margin = new Padding ( 4, 3, 4, 3 );
       txtSearch.Name = "txtSearch";
-      txtSearch.Size = new Size ( 335, 23 );
+      txtSearch.Size = new Size ( 318, 23 );
       txtSearch.TabIndex = 1;
       txtSearch.KeyDown +=  Text_Search_Key_Down ;
       // 
@@ -552,7 +566,7 @@ namespace Data_Dictionary_Generator
       groupBoxKindFilter.Margin = new Padding ( 4, 3, 4, 3 );
       groupBoxKindFilter.Name = "groupBoxKindFilter";
       groupBoxKindFilter.Padding = new Padding ( 9 );
-      groupBoxKindFilter.Size = new Size ( 361, 300 );
+      groupBoxKindFilter.Size = new Size ( 344, 300 );
       groupBoxKindFilter.TabIndex = 2;
       groupBoxKindFilter.TabStop = false;
       groupBoxKindFilter.Text = "Show Entry Types";
@@ -588,7 +602,7 @@ namespace Data_Dictionary_Generator
       panelColorLegend.Location = new Point ( 212, 23 );
       panelColorLegend.Margin = new Padding ( 4, 3, 4, 3 );
       panelColorLegend.Name = "panelColorLegend";
-      panelColorLegend.Size = new Size ( 149, 238 );
+      panelColorLegend.Size = new Size ( 132, 238 );
       panelColorLegend.TabIndex = 3;
       // 
       // clbKindFilter
@@ -617,7 +631,7 @@ namespace Data_Dictionary_Generator
       groupBoxFilters.Margin = new Padding ( 4, 3, 4, 3 );
       groupBoxFilters.Name = "groupBoxFilters";
       groupBoxFilters.Padding = new Padding ( 9 );
-      groupBoxFilters.Size = new Size ( 361, 179 );
+      groupBoxFilters.Size = new Size ( 344, 179 );
       groupBoxFilters.TabIndex = 1;
       groupBoxFilters.TabStop = false;
       groupBoxFilters.Text = "File Filters";
@@ -670,7 +684,7 @@ namespace Data_Dictionary_Generator
       txtExcludePatterns.Location = new Point ( 13, 90 );
       txtExcludePatterns.Margin = new Padding ( 4, 3, 4, 3 );
       txtExcludePatterns.Name = "txtExcludePatterns";
-      txtExcludePatterns.Size = new Size ( 335, 23 );
+      txtExcludePatterns.Size = new Size ( 318, 23 );
       txtExcludePatterns.TabIndex = 3;
       txtExcludePatterns.Text = "bin, obj, .git, .vs, node_modules, .history";
       // 
@@ -690,7 +704,7 @@ namespace Data_Dictionary_Generator
       txtIncludePatterns.Location = new Point ( 13, 42 );
       txtIncludePatterns.Margin = new Padding ( 4, 3, 4, 3 );
       txtIncludePatterns.Name = "txtIncludePatterns";
-      txtIncludePatterns.Size = new Size ( 335, 23 );
+      txtIncludePatterns.Size = new Size ( 318, 23 );
       txtIncludePatterns.TabIndex = 1;
       txtIncludePatterns.Text = "*.cs, *.c, *.cpp, *.h, *.hpp";
       // 
@@ -715,7 +729,7 @@ namespace Data_Dictionary_Generator
       groupBoxDirectory.Margin = new Padding ( 4, 3, 4, 3 );
       groupBoxDirectory.Name = "groupBoxDirectory";
       groupBoxDirectory.Padding = new Padding ( 9 );
-      groupBoxDirectory.Size = new Size ( 361, 127 );
+      groupBoxDirectory.Size = new Size ( 344, 127 );
       groupBoxDirectory.TabIndex = 0;
       groupBoxDirectory.TabStop = false;
       groupBoxDirectory.Text = "Source Directory";
@@ -727,7 +741,7 @@ namespace Data_Dictionary_Generator
       Button_Scan.Location = new Point ( 13, 81 );
       Button_Scan.Margin = new Padding ( 4, 3, 4, 3 );
       Button_Scan.Name = "Button_Scan";
-      Button_Scan.Size = new Size ( 335, 35 );
+      Button_Scan.Size = new Size ( 318, 35 );
       Button_Scan.TabIndex = 3;
       Button_Scan.Text = "Scan Directory";
       Button_Scan.UseVisualStyleBackColor = true;
@@ -736,7 +750,7 @@ namespace Data_Dictionary_Generator
       // Button_Browse
       // 
       Button_Browse.Anchor =   AnchorStyles.Top  |  AnchorStyles.Right ;
-      Button_Browse.Location = new Point ( 311, 44 );
+      Button_Browse.Location = new Point ( 294, 44 );
       Button_Browse.Margin = new Padding ( 4, 3, 4, 3 );
       Button_Browse.Name = "Button_Browse";
       Button_Browse.Size = new Size ( 37, 27 );
@@ -751,7 +765,7 @@ namespace Data_Dictionary_Generator
       txtRootDirectory.Location = new Point ( 13, 46 );
       txtRootDirectory.Margin = new Padding ( 4, 3, 4, 3 );
       txtRootDirectory.Name = "txtRootDirectory";
-      txtRootDirectory.Size = new Size ( 290, 23 );
+      txtRootDirectory.Size = new Size ( 273, 23 );
       txtRootDirectory.TabIndex = 1;
       // 
       // lblRootDirectory
@@ -780,6 +794,8 @@ namespace Data_Dictionary_Generator
       tabControl1.Controls.Add ( tabPageTree );
       tabControl1.Controls.Add ( tabPageGrid );
       tabControl1.Controls.Add ( tabPageSummary );
+      tabControl1.Controls.Add ( tabPageAnalysisCharts );
+      tabControl1.Controls.Add ( tabCallHierarchy );
       tabControl1.Dock = DockStyle.Fill;
       tabControl1.Location = new Point ( 6, 6 );
       tabControl1.Margin = new Padding ( 4, 3, 4, 3 );
@@ -902,6 +918,24 @@ namespace Data_Dictionary_Generator
       txtSummary.TabIndex = 0;
       txtSummary.WordWrap = false;
       // 
+      // tabPageAnalysisCharts
+      // 
+      tabPageAnalysisCharts.Location = new Point ( 4, 24 );
+      tabPageAnalysisCharts.Name = "tabPageAnalysisCharts";
+      tabPageAnalysisCharts.Size = new Size ( 1002, 719 );
+      tabPageAnalysisCharts.TabIndex = 3;
+      tabPageAnalysisCharts.Text = "Analysis Charts";
+      tabPageAnalysisCharts.UseVisualStyleBackColor = true;
+      // 
+      // tabCallHierarchy
+      // 
+      tabCallHierarchy.Location = new Point ( 4, 24 );
+      tabCallHierarchy.Name = "tabCallHierarchy";
+      tabCallHierarchy.Size = new Size ( 1002, 719 );
+      tabCallHierarchy.TabIndex = 4;
+      tabCallHierarchy.Text = "Call Hierarchy";
+      tabCallHierarchy.UseVisualStyleBackColor = true;
+      // 
       // folderBrowserDialog1
       // 
       folderBrowserDialog1.Description = "Select the root directory to scan for source files";
@@ -912,50 +946,6 @@ namespace Data_Dictionary_Generator
       saveFileDialog1.DefaultExt = "json";
       saveFileDialog1.Filter = "JSON files (*.json)|*.json|Text files (*.txt)|*.txt|All files (*.*)|*.*";
       saveFileDialog1.Title = "Export Data Dictionary";
-
-
-      // groupBoxSearch
-      groupBoxSearch.Controls.Add ( Button_ClearSearch );
-      groupBoxSearch.Controls.Add ( Button_Search );
-      groupBoxSearch.Controls.Add ( Check_CaseSensitive );
-      groupBoxSearch.Controls.Add ( txtSearch );
-      groupBoxSearch.Controls.Add ( lblSearch );
-      groupBoxSearch.Controls.Add ( Check_Complexity_Filter );
-      
-      groupBoxSearch.Controls.Add ( Numeric_Min_Complexity );
-      groupBoxSearch.Dock = DockStyle.Top;
-      groupBoxSearch.Location = new Point ( 6, 612 );
-      groupBoxSearch.Margin = new Padding ( 4, 3, 4, 3 );
-      groupBoxSearch.Name = "groupBoxSearch";
-      groupBoxSearch.Padding = new Padding ( 9 );
-      groupBoxSearch.Size = new Size ( 361, 168 );  // taller to fit new controls
-      groupBoxSearch.TabIndex = 3;
-      groupBoxSearch.TabStop = false;
-      groupBoxSearch.Text = "Search";
-
-      // Check_Complexity_Filter
-      Check_Complexity_Filter = new CheckBox ( );
-      Check_Complexity_Filter.AutoSize = true;
-      Check_Complexity_Filter.Location = new Point ( 15, 133 );
-      Check_Complexity_Filter.Name = "Check_Complexity_Filter";
-      Check_Complexity_Filter.Size = new Size ( 130, 19 );
-      Check_Complexity_Filter.TabIndex = 5;
-      Check_Complexity_Filter.Text = "Min Complexity:";
-      Check_Complexity_Filter.UseVisualStyleBackColor = true;
-      Check_Complexity_Filter.CheckedChanged += Check_Complexity_Filter_Changed;
-
-    
-
-      // Numeric_Min_Complexity
-      Numeric_Min_Complexity = new NumericUpDown ( );
-      Numeric_Min_Complexity.Location = new Point ( 155, 131 );
-      Numeric_Min_Complexity.Minimum = 1;
-      Numeric_Min_Complexity.Maximum = 100;
-      Numeric_Min_Complexity.Value = 10;
-      Numeric_Min_Complexity.Width = 60;
-      Numeric_Min_Complexity.TabIndex = 6;
-      Numeric_Min_Complexity.ValueChanged += Numeric_Min_Complexity_Changed;
-
       // 
       // MainForm
       // 
@@ -973,6 +963,7 @@ namespace Data_Dictionary_Generator
       Text = "Data Dictionary Generator";
       FormClosing +=  MainForm_FormClosing ;
       Load +=  MainForm_Load ;
+      ( (System.ComponentModel.ISupportInitialize) Numeric_Min_Complexity ).EndInit ( );
       menuStrip1.ResumeLayout ( false );
       menuStrip1.PerformLayout ( );
       statusStrip1.ResumeLayout ( false );
@@ -980,7 +971,6 @@ namespace Data_Dictionary_Generator
       splitContainer1.Panel1.ResumeLayout ( false );
       splitContainer1.Panel2.ResumeLayout ( false );
       ( (System.ComponentModel.ISupportInitialize) splitContainer1 ).EndInit ( );
-      ( (System.ComponentModel.ISupportInitialize) Numeric_Min_Complexity ).EndInit ( );
       splitContainer1.ResumeLayout ( false );
       panelLeft.ResumeLayout ( false );
       groupBoxSearch.ResumeLayout ( false );
@@ -1006,113 +996,126 @@ namespace Data_Dictionary_Generator
 
     // Menu
     private System.Windows.Forms.MenuStrip menuStrip1;
-        private System.Windows.Forms.ToolStripMenuItem fileToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem openDirectoryToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
-        private System.Windows.Forms.ToolStripMenuItem exportJsonToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem exportSummaryToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
-        private System.Windows.Forms.ToolStripMenuItem exitToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem viewToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem expandAllToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem collapseAllToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem helpToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem aboutToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem fileToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem openDirectoryToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
+    private System.Windows.Forms.ToolStripMenuItem exportJsonToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem exportSummaryToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
+    private System.Windows.Forms.ToolStripMenuItem exitToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem viewToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem expandAllToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem collapseAllToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem helpToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem aboutToolStripMenuItem;
 
-        // Status Strip
-        private System.Windows.Forms.StatusStrip statusStrip1;
-        private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel1;
-        private System.Windows.Forms.ToolStripProgressBar toolStripProgressBar1;
-        private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel2;
+    // Status Strip
+    private System.Windows.Forms.StatusStrip statusStrip1;
+    private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel1;
+    private System.Windows.Forms.ToolStripProgressBar toolStripProgressBar1;
+    private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel2;
 
-        // Split Container
-        private System.Windows.Forms.SplitContainer splitContainer1;
+    // Split Container
+    private System.Windows.Forms.SplitContainer splitContainer1;
 
-        // Left Panel
-        private System.Windows.Forms.Panel panelLeft;
-        private System.Windows.Forms.GroupBox groupBoxDirectory;
-        private System.Windows.Forms.Button Button_Scan;
-        private System.Windows.Forms.Button Button_Browse;
-        private System.Windows.Forms.TextBox txtRootDirectory;
-        private System.Windows.Forms.Label lblRootDirectory;
+    // Left Panel
+    private System.Windows.Forms.Panel panelLeft;
+    private System.Windows.Forms.GroupBox groupBoxDirectory;
+    private System.Windows.Forms.Button Button_Scan;
+    private System.Windows.Forms.Button Button_Browse;
+    private System.Windows.Forms.TextBox txtRootDirectory;
+    private System.Windows.Forms.Label lblRootDirectory;
 
-        private System.Windows.Forms.GroupBox groupBoxFilters;
-        private System.Windows.Forms.Label lblIncludePatterns;
-        private System.Windows.Forms.TextBox txtIncludePatterns;
-        private System.Windows.Forms.Label lblExcludePatterns;
-        private System.Windows.Forms.TextBox txtExcludePatterns;
-        private System.Windows.Forms.CheckBox Check_CSharp;
-        private System.Windows.Forms.CheckBox Check_Cpp;
-        private System.Windows.Forms.CheckBox Check_Headers;
+    private System.Windows.Forms.GroupBox groupBoxFilters;
+    private System.Windows.Forms.Label lblIncludePatterns;
+    private System.Windows.Forms.TextBox txtIncludePatterns;
+    private System.Windows.Forms.Label lblExcludePatterns;
+    private System.Windows.Forms.TextBox txtExcludePatterns;
+    private System.Windows.Forms.CheckBox Check_CSharp;
+    private System.Windows.Forms.CheckBox Check_Cpp;
+    private System.Windows.Forms.CheckBox Check_Headers;
 
-        private System.Windows.Forms.GroupBox groupBoxKindFilter;
-        private System.Windows.Forms.CheckedListBox clbKindFilter;
-        private System.Windows.Forms.Panel panelColorLegend;
-        private System.Windows.Forms.Button Button_SelectAllKinds;
-        private System.Windows.Forms.Button Button_ClearAllKinds;
+    private System.Windows.Forms.GroupBox groupBoxKindFilter;
+    private System.Windows.Forms.CheckedListBox clbKindFilter;
+    private System.Windows.Forms.Panel panelColorLegend;
+    private System.Windows.Forms.Button Button_SelectAllKinds;
+    private System.Windows.Forms.Button Button_ClearAllKinds;
 
-        private System.Windows.Forms.GroupBox groupBoxSearch;
-        private System.Windows.Forms.TextBox txtSearch;
-        private System.Windows.Forms.Label lblSearch;
-        private System.Windows.Forms.CheckBox Check_CaseSensitive;
-        private System.Windows.Forms.Button Button_Search;
-        private System.Windows.Forms.Button Button_ClearSearch;
+    private System.Windows.Forms.GroupBox groupBoxSearch;
+    private System.Windows.Forms.TextBox txtSearch;
+    private System.Windows.Forms.Label lblSearch;
+    private System.Windows.Forms.CheckBox Check_CaseSensitive;
+    private System.Windows.Forms.Button Button_Search;
+    private System.Windows.Forms.Button Button_ClearSearch;
 
-        // Right Panel
-        private System.Windows.Forms.Panel panelRight;
-        private System.Windows.Forms.TabControl tabControl1;
-        private System.Windows.Forms.TabPage tabPageTree;
-        private System.Windows.Forms.TreeView treeViewResults;
-        private System.Windows.Forms.TabPage tabPageGrid;
-        private System.Windows.Forms.DataGridView Data_Grid_View_Results;
-        private System.Windows.Forms.TabPage tabPageSummary;
-        private System.Windows.Forms.TextBox txtSummary;
+    // Right Panel
+    private System.Windows.Forms.Panel panelRight;
+    private System.Windows.Forms.TabControl tabControl1;
+    private System.Windows.Forms.TabPage tabPageTree;
+    private System.Windows.Forms.TreeView treeViewResults;
+    private System.Windows.Forms.TabPage tabPageGrid;
+    private System.Windows.Forms.DataGridView Data_Grid_View_Results;
+    private System.Windows.Forms.TabPage tabPageSummary;
+    private System.Windows.Forms.TextBox txtSummary;
 
-        // Context Menu
-        private System.Windows.Forms.ContextMenuStrip contextMenuTree;
-        private System.Windows.Forms.ToolStripMenuItem copyNameToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem copyFullPathToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem openFileToolStripMenuItem;
+    // Context Menu
+    private System.Windows.Forms.ContextMenuStrip contextMenuTree;
+    private System.Windows.Forms.ToolStripMenuItem copyNameToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem copyFullPathToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem openFileToolStripMenuItem;
 
-        // Dialogs
-        private System.Windows.Forms.FolderBrowserDialog folderBrowserDialog1;
-        private System.Windows.Forms.SaveFileDialog saveFileDialog1;
-        private System.Windows.Forms.FontDialog fontDialog1;
-        private System.Windows.Forms.ColorDialog colorDialog1;
+    // Dialogs
+    private System.Windows.Forms.FolderBrowserDialog folderBrowserDialog1;
+    private System.Windows.Forms.SaveFileDialog saveFileDialog1;
+    private System.Windows.Forms.FontDialog fontDialog1;
+    private System.Windows.Forms.ColorDialog colorDialog1;
 
-        // Options Menu
-        private System.Windows.Forms.ToolStripMenuItem optionsToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem treeViewFontToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem treeViewForeColorToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem treeViewBackColorToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;
-        private System.Windows.Forms.ToolStripMenuItem gridViewFontToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem gridViewForeColorToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem gridViewBackColorToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
-        private System.Windows.Forms.ToolStripMenuItem summaryFontToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem summaryForeColorToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem summaryBackColorToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator5;
-        private System.Windows.Forms.ToolStripMenuItem resetToDefaultsToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator6;
-        private System.Windows.Forms.ToolStripMenuItem saveSettingsToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem autoSaveOnExitToolStripMenuItem;
+    // Options Menu
+    private System.Windows.Forms.ToolStripMenuItem optionsToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem treeViewFontToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem treeViewForeColorToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem treeViewBackColorToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;
+    private System.Windows.Forms.ToolStripMenuItem gridViewFontToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem gridViewForeColorToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem gridViewBackColorToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
+    private System.Windows.Forms.ToolStripMenuItem summaryFontToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem summaryForeColorToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem summaryBackColorToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator5;
+    private System.Windows.Forms.ToolStripMenuItem resetToDefaultsToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator6;
+    private System.Windows.Forms.ToolStripMenuItem saveSettingsToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem autoSaveOnExitToolStripMenuItem;
 
-        // Export Menu Items
-        private System.Windows.Forms.ToolStripMenuItem exportCsvToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem exportHtmlToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator7;
-        private System.Windows.Forms.ToolStripMenuItem saveScanToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem loadAndCompareToolStripMenuItem;
-        private System.Windows.Forms.OpenFileDialog openFileDialog1;
+    // Export Menu Items
+    private System.Windows.Forms.ToolStripMenuItem exportCsvToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem exportHtmlToolStripMenuItem;
+    private System.Windows.Forms.ToolStripSeparator toolStripSeparator7;
+    private System.Windows.Forms.ToolStripMenuItem saveScanToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem loadAndCompareToolStripMenuItem;
+    private System.Windows.Forms.OpenFileDialog openFileDialog1;
 
-        // Tree View ImageList
-        private System.Windows.Forms.ImageList treeViewImageList;
+    // Tree View ImageList
+    private System.Windows.Forms.ImageList treeViewImageList;
 
     private System.Windows.Forms.NumericUpDown Numeric_Min_Complexity;
-    
-    private System.Windows.Forms.CheckBox Check_Complexity_Filter;
 
+    private System.Windows.Forms.CheckBox Check_Complexity_Filter;
+    private ToolStripMenuItem emailToolStripMenuItem;
+    private TabPage tabPageAnalysisCharts;
+
+
+
+    // Analysis Charts
+    private Buffered_Panel _Chart_Canvas = new Buffered_Panel ( );
+    private FlowLayoutPanel _Chart_Buttons = new FlowLayoutPanel ( );
+    private enum Chart_Type
+    {
+      Cx_Distribution, Top_Called, Cx_Vs_Calls, Call_Depth, Kind_Breakdown
+    }
+    private Chart_Type _Active_Chart = Chart_Type.Cx_Distribution;
+    private TabPage tabCallHierarchy;
   }
 }
