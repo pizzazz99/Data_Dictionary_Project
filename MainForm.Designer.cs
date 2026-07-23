@@ -113,6 +113,8 @@ namespace Data_Dictionary_Generator
       Data_Grid_View_Results = new DataGridView ( );
       tabPageSummary = new TabPage ( );
       txtSummary = new TextBox ( );
+      tabPageAnalysisCharts = new TabPage ( );
+      tabCallHierarchy = new TabPage ( );
       folderBrowserDialog1 = new FolderBrowserDialog ( );
       saveFileDialog1 = new SaveFileDialog ( );
       ( (System.ComponentModel.ISupportInitialize) Numeric_Min_Complexity ).BeginInit ( );
@@ -389,7 +391,7 @@ namespace Data_Dictionary_Generator
       helpToolStripMenuItem.Name = "helpToolStripMenuItem";
       helpToolStripMenuItem.Size = new Size ( 44, 20 );
       helpToolStripMenuItem.Text = "&Help";
-      
+     
       // 
       // aboutToolStripMenuItem
       // 
@@ -792,6 +794,8 @@ namespace Data_Dictionary_Generator
       tabControl1.Controls.Add ( tabPageTree );
       tabControl1.Controls.Add ( tabPageGrid );
       tabControl1.Controls.Add ( tabPageSummary );
+      tabControl1.Controls.Add ( tabPageAnalysisCharts );
+      tabControl1.Controls.Add ( tabCallHierarchy );
       tabControl1.Dock = DockStyle.Fill;
       tabControl1.Location = new Point ( 6, 6 );
       tabControl1.Margin = new Padding ( 4, 3, 4, 3 );
@@ -913,6 +917,24 @@ namespace Data_Dictionary_Generator
       txtSummary.Size = new Size ( 994, 713 );
       txtSummary.TabIndex = 0;
       txtSummary.WordWrap = false;
+      // 
+      // tabPageAnalysisCharts
+      // 
+      tabPageAnalysisCharts.Location = new Point ( 4, 24 );
+      tabPageAnalysisCharts.Name = "tabPageAnalysisCharts";
+      tabPageAnalysisCharts.Size = new Size ( 1002, 719 );
+      tabPageAnalysisCharts.TabIndex = 3;
+      tabPageAnalysisCharts.Text = "Analysis Charts";
+      tabPageAnalysisCharts.UseVisualStyleBackColor = true;
+      // 
+      // tabCallHierarchy
+      // 
+      tabCallHierarchy.Location = new Point ( 4, 24 );
+      tabCallHierarchy.Name = "tabCallHierarchy";
+      tabCallHierarchy.Size = new Size ( 1002, 719 );
+      tabCallHierarchy.TabIndex = 4;
+      tabCallHierarchy.Text = "Call Hierarchy";
+      tabCallHierarchy.UseVisualStyleBackColor = true;
       // 
       // folderBrowserDialog1
       // 
@@ -1082,5 +1104,18 @@ namespace Data_Dictionary_Generator
 
     private System.Windows.Forms.CheckBox Check_Complexity_Filter;
     private ToolStripMenuItem emailToolStripMenuItem;
+    private TabPage tabPageAnalysisCharts;
+
+
+
+    // Analysis Charts
+    private Buffered_Panel _Chart_Canvas = new Buffered_Panel ( );
+    private FlowLayoutPanel _Chart_Buttons = new FlowLayoutPanel ( );
+    private enum Chart_Type
+    {
+      Cx_Distribution, Top_Called, Cx_Vs_Calls, Call_Depth, Kind_Breakdown
+    }
+    private Chart_Type _Active_Chart = Chart_Type.Cx_Distribution;
+    private TabPage tabCallHierarchy;
   }
 }
